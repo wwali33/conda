@@ -654,6 +654,293 @@
             color: rgba(255, 255, 255, 0.6);
             margin-top: 5px;
         }
+
+        /* Effects Panel Styles */
+        .effects-section {
+            margin-bottom: 20px;
+        }
+
+        .effects-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .effect-card {
+            background: rgba(20, 20, 40, 0.8);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .effect-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .effect-title {
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .effect-toggle {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 11px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .effect-toggle.active {
+            background: rgba(156, 39, 176, 0.6);
+        }
+
+        .effect-toggle::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .effect-toggle.active::after {
+            left: 21px;
+        }
+
+        .effect-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .effect-control {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .effect-control-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .effect-control-label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .effect-control-value {
+            font-size: 11px;
+            color: #4fc3f7;
+        }
+
+        .effect-slider {
+            width: 100%;
+            height: 4px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            cursor: pointer;
+        }
+
+        .effect-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: #9c27b0;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(156, 39, 176, 0.5);
+        }
+
+        .effect-slider::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            background: #9c27b0;
+            border-radius: 50%;
+            border: none;
+            box-shadow: 0 2px 6px rgba(156, 39, 176, 0.5);
+        }
+
+        /* Effect presets dropdown */
+        .effect-preset-select {
+            width: 100%;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='white' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+        }
+
+        .effect-preset-select:focus {
+            outline: none;
+            border-color: rgba(156, 39, 176, 0.5);
+        }
+
+        /* Channel effect indicator */
+        .channel-effects-btn {
+            grid-column: span 2;
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(156, 39, 176, 0.2);
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .channel-effects-btn:hover {
+            background: rgba(156, 39, 176, 0.4);
+        }
+
+        .channel-effects-btn.has-effects {
+            background: rgba(156, 39, 176, 0.5);
+            color: white;
+        }
+
+        /* EQ Visualizer */
+        .eq-visualizer {
+            height: 60px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .eq-bar {
+            width: 8px;
+            background: linear-gradient(to top, #4caf50, #ffeb3b, #f44336);
+            border-radius: 4px;
+            transition: height 0.1s ease;
+        }
+
+        /* Collapsible effects */
+        .effects-collapse-btn {
+            width: 100%;
+            padding: 12px;
+            background: rgba(156, 39, 176, 0.2);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .effects-collapse-btn:hover {
+            background: rgba(156, 39, 176, 0.4);
+        }
+
+        .effects-collapse-btn .arrow {
+            transition: transform 0.3s ease;
+        }
+
+        .effects-collapse-btn.collapsed .arrow {
+            transform: rotate(-90deg);
+        }
+
+        .effects-content {
+            max-height: 1000px;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .effects-content.collapsed {
+            max-height: 0;
+        }
+
+        /* Knob style controls */
+        .knob-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .knob {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2a2a4a, #1a1a3a);
+            border: 2px solid rgba(156, 39, 176, 0.5);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .knob::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            height: 12px;
+            background: #f06292;
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 1px;
+        }
+
+        .knob-label {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Filter type buttons */
+        .filter-type-btns {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .filter-type-btn {
+            flex: 1;
+            padding: 6px;
+            border: none;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-type-btn.active {
+            background: rgba(156, 39, 176, 0.5);
+            color: white;
+        }
+
+        .filter-type-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
     </style>
 </head>
 <body>
@@ -832,6 +1119,271 @@
                 </div>
             </div>
 
+            <!-- Effects Section -->
+            <div class="card effects-section">
+                <button class="effects-collapse-btn" onclick="toggleEffectsPanel()">
+                    <span>✨ Effets Spéciaux</span>
+                    <span class="arrow">▼</span>
+                </button>
+
+                <div class="effects-content" id="effectsContent">
+                    <div class="effects-panel">
+                        <!-- Reverb -->
+                        <div class="effect-card">
+                            <div class="effect-header">
+                                <span class="effect-title">🏛️ Réverbération</span>
+                                <div class="effect-toggle" id="reverbToggle" onclick="toggleEffect('reverb')"></div>
+                            </div>
+                            <div class="effect-controls">
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Mix</span>
+                                        <span class="effect-control-value" id="reverbMixValue">30%</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="0" max="100" value="30" id="reverbMix" oninput="updateEffect('reverb', 'mix', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Decay</span>
+                                        <span class="effect-control-value" id="reverbDecayValue">2.0s</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="1" max="100" value="20" id="reverbDecay" oninput="updateEffect('reverb', 'decay', this.value)">
+                                </div>
+                                <select class="effect-preset-select" onchange="applyReverbPreset(this.value)">
+                                    <option value="">Préréglages...</option>
+                                    <option value="room">Petite pièce</option>
+                                    <option value="hall">Grande salle</option>
+                                    <option value="cathedral">Cathédrale</option>
+                                    <option value="plate">Plate</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Delay/Echo -->
+                        <div class="effect-card">
+                            <div class="effect-header">
+                                <span class="effect-title">🔁 Écho / Delay</span>
+                                <div class="effect-toggle" id="delayToggle" onclick="toggleEffect('delay')"></div>
+                            </div>
+                            <div class="effect-controls">
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Temps</span>
+                                        <span class="effect-control-value" id="delayTimeValue">300ms</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="50" max="1000" value="300" id="delayTime" oninput="updateEffect('delay', 'time', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Feedback</span>
+                                        <span class="effect-control-value" id="delayFeedbackValue">40%</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="0" max="90" value="40" id="delayFeedback" oninput="updateEffect('delay', 'feedback', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Mix</span>
+                                        <span class="effect-control-value" id="delayMixValue">25%</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="0" max="100" value="25" id="delayMixSlider" oninput="updateEffect('delay', 'mix', this.value)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- EQ -->
+                        <div class="effect-card">
+                            <div class="effect-header">
+                                <span class="effect-title">🎚️ Égaliseur</span>
+                                <div class="effect-toggle active" id="eqToggle" onclick="toggleEffect('eq')"></div>
+                            </div>
+                            <div class="effect-controls">
+                                <div class="eq-visualizer" id="eqVisualizer">
+                                    <div class="eq-bar" style="height: 50%;"></div>
+                                    <div class="eq-bar" style="height: 60%;"></div>
+                                    <div class="eq-bar" style="height: 70%;"></div>
+                                    <div class="eq-bar" style="height: 65%;"></div>
+                                    <div class="eq-bar" style="height: 55%;"></div>
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Basses (100Hz)</span>
+                                        <span class="effect-control-value" id="eqBassValue">0 dB</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="-12" max="12" value="0" id="eqBass" oninput="updateEffect('eq', 'bass', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Médiums (1kHz)</span>
+                                        <span class="effect-control-value" id="eqMidValue">0 dB</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="-12" max="12" value="0" id="eqMid" oninput="updateEffect('eq', 'mid', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Aigus (10kHz)</span>
+                                        <span class="effect-control-value" id="eqTrebleValue">0 dB</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="-12" max="12" value="0" id="eqTreble" oninput="updateEffect('eq', 'treble', this.value)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Compressor -->
+                        <div class="effect-card">
+                            <div class="effect-header">
+                                <span class="effect-title">🔧 Compresseur</span>
+                                <div class="effect-toggle" id="compressorToggle" onclick="toggleEffect('compressor')"></div>
+                            </div>
+                            <div class="effect-controls">
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Seuil</span>
+                                        <span class="effect-control-value" id="compThresholdValue">-24 dB</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="-60" max="0" value="-24" id="compThreshold" oninput="updateEffect('compressor', 'threshold', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Ratio</span>
+                                        <span class="effect-control-value" id="compRatioValue">4:1</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="1" max="20" value="4" id="compRatio" oninput="updateEffect('compressor', 'ratio', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Attack</span>
+                                        <span class="effect-control-value" id="compAttackValue">10ms</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="0" max="100" value="10" id="compAttack" oninput="updateEffect('compressor', 'attack', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Release</span>
+                                        <span class="effect-control-value" id="compReleaseValue">250ms</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="50" max="1000" value="250" id="compRelease" oninput="updateEffect('compressor', 'release', this.value)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Distortion -->
+                        <div class="effect-card">
+                            <div class="effect-header">
+                                <span class="effect-title">🔥 Distorsion</span>
+                                <div class="effect-toggle" id="distortionToggle" onclick="toggleEffect('distortion')"></div>
+                            </div>
+                            <div class="effect-controls">
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Intensité</span>
+                                        <span class="effect-control-value" id="distAmountValue">20%</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="0" max="100" value="20" id="distAmount" oninput="updateEffect('distortion', 'amount', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Tone</span>
+                                        <span class="effect-control-value" id="distToneValue">50%</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="0" max="100" value="50" id="distTone" oninput="updateEffect('distortion', 'tone', this.value)">
+                                </div>
+                                <select class="effect-preset-select" onchange="applyDistortionPreset(this.value)">
+                                    <option value="">Type...</option>
+                                    <option value="soft">Soft clip</option>
+                                    <option value="hard">Hard clip</option>
+                                    <option value="fuzz">Fuzz</option>
+                                    <option value="bitcrush">Bitcrusher</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Filter -->
+                        <div class="effect-card">
+                            <div class="effect-header">
+                                <span class="effect-title">🎛️ Filtre</span>
+                                <div class="effect-toggle" id="filterToggle" onclick="toggleEffect('filter')"></div>
+                            </div>
+                            <div class="effect-controls">
+                                <div class="filter-type-btns">
+                                    <button class="filter-type-btn active" onclick="setFilterType('lowpass')">Low-pass</button>
+                                    <button class="filter-type-btn" onclick="setFilterType('highpass')">High-pass</button>
+                                    <button class="filter-type-btn" onclick="setFilterType('bandpass')">Band-pass</button>
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Fréquence</span>
+                                        <span class="effect-control-value" id="filterFreqValue">1000 Hz</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="20" max="20000" value="1000" id="filterFreq" oninput="updateEffect('filter', 'frequency', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Résonance (Q)</span>
+                                        <span class="effect-control-value" id="filterQValue">1.0</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="1" max="200" value="10" id="filterQ" oninput="updateEffect('filter', 'q', this.value)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pitch Shifter -->
+                        <div class="effect-card">
+                            <div class="effect-header">
+                                <span class="effect-title">🎵 Pitch Shifter</span>
+                                <div class="effect-toggle" id="pitchToggle" onclick="toggleEffect('pitch')"></div>
+                            </div>
+                            <div class="effect-controls">
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Demi-tons</span>
+                                        <span class="effect-control-value" id="pitchSemitonesValue">0</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="-12" max="12" value="0" id="pitchSemitones" oninput="updateEffect('pitch', 'semitones', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Cents</span>
+                                        <span class="effect-control-value" id="pitchCentsValue">0</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="-100" max="100" value="0" id="pitchCents" oninput="updateEffect('pitch', 'cents', this.value)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chorus -->
+                        <div class="effect-card">
+                            <div class="effect-header">
+                                <span class="effect-title">🌊 Chorus</span>
+                                <div class="effect-toggle" id="chorusToggle" onclick="toggleEffect('chorus')"></div>
+                            </div>
+                            <div class="effect-controls">
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Rate</span>
+                                        <span class="effect-control-value" id="chorusRateValue">1.5 Hz</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="1" max="100" value="15" id="chorusRate" oninput="updateEffect('chorus', 'rate', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Depth</span>
+                                        <span class="effect-control-value" id="chorusDepthValue">50%</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="0" max="100" value="50" id="chorusDepth" oninput="updateEffect('chorus', 'depth', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Mix</span>
+                                        <span class="effect-control-value" id="chorusMixValue">50%</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="0" max="100" value="50" id="chorusMix" oninput="updateEffect('chorus', 'mix', this.value)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Master Output -->
             <div class="card master-output">
                 <div class="master-header">
@@ -976,6 +1528,74 @@
         let globalVolume = 0.31;
         let masterVolumeValue = 0.75;
 
+        // Effects state
+        const effects = {
+            reverb: {
+                enabled: false,
+                mix: 0.3,
+                decay: 2.0,
+                node: null,
+                dryGain: null,
+                wetGain: null
+            },
+            delay: {
+                enabled: false,
+                time: 0.3,
+                feedback: 0.4,
+                mix: 0.25,
+                node: null,
+                feedbackNode: null,
+                dryGain: null,
+                wetGain: null
+            },
+            eq: {
+                enabled: true,
+                bass: 0,
+                mid: 0,
+                treble: 0,
+                bassNode: null,
+                midNode: null,
+                trebleNode: null
+            },
+            compressor: {
+                enabled: false,
+                threshold: -24,
+                ratio: 4,
+                attack: 0.01,
+                release: 0.25,
+                node: null
+            },
+            distortion: {
+                enabled: false,
+                amount: 20,
+                tone: 50,
+                node: null,
+                toneNode: null
+            },
+            filter: {
+                enabled: false,
+                type: 'lowpass',
+                frequency: 1000,
+                q: 1,
+                node: null
+            },
+            pitch: {
+                enabled: false,
+                semitones: 0,
+                cents: 0
+            },
+            chorus: {
+                enabled: false,
+                rate: 1.5,
+                depth: 0.5,
+                mix: 0.5,
+                lfoNode: null,
+                delayNode: null,
+                dryGain: null,
+                wetGain: null
+            }
+        };
+
         // Initialize Audio Context
         function initAudioContext() {
             if (!audioContext) {
@@ -1005,6 +1625,9 @@
 
                 // Start VU meter animation
                 updateVUMeter();
+
+                // Initialize effects
+                initEffects();
             }
         }
 
@@ -1393,6 +2016,474 @@
         function updateSliderBackgrounds() {
             // This would update slider track colors based on values
             // For now, CSS handles this with pseudo-elements
+        }
+
+        // Initialize effects nodes
+        function initEffects() {
+            if (!audioContext) return;
+
+            // Create EQ nodes
+            effects.eq.bassNode = audioContext.createBiquadFilter();
+            effects.eq.bassNode.type = 'lowshelf';
+            effects.eq.bassNode.frequency.value = 100;
+            effects.eq.bassNode.gain.value = effects.eq.bass;
+
+            effects.eq.midNode = audioContext.createBiquadFilter();
+            effects.eq.midNode.type = 'peaking';
+            effects.eq.midNode.frequency.value = 1000;
+            effects.eq.midNode.Q.value = 1;
+            effects.eq.midNode.gain.value = effects.eq.mid;
+
+            effects.eq.trebleNode = audioContext.createBiquadFilter();
+            effects.eq.trebleNode.type = 'highshelf';
+            effects.eq.trebleNode.frequency.value = 10000;
+            effects.eq.trebleNode.gain.value = effects.eq.treble;
+
+            // Create Compressor node
+            effects.compressor.node = audioContext.createDynamicsCompressor();
+            effects.compressor.node.threshold.value = effects.compressor.threshold;
+            effects.compressor.node.ratio.value = effects.compressor.ratio;
+            effects.compressor.node.attack.value = effects.compressor.attack;
+            effects.compressor.node.release.value = effects.compressor.release;
+
+            // Create Filter node
+            effects.filter.node = audioContext.createBiquadFilter();
+            effects.filter.node.type = effects.filter.type;
+            effects.filter.node.frequency.value = effects.filter.frequency;
+            effects.filter.node.Q.value = effects.filter.q;
+
+            // Create Distortion node
+            effects.distortion.node = audioContext.createWaveShaper();
+            effects.distortion.node.curve = createDistortionCurve(effects.distortion.amount);
+            effects.distortion.node.oversample = '4x';
+
+            effects.distortion.toneNode = audioContext.createBiquadFilter();
+            effects.distortion.toneNode.type = 'lowpass';
+            effects.distortion.toneNode.frequency.value = 2000 + (effects.distortion.tone / 100) * 18000;
+
+            // Create Delay nodes
+            effects.delay.node = audioContext.createDelay(5);
+            effects.delay.node.delayTime.value = effects.delay.time;
+
+            effects.delay.feedbackNode = audioContext.createGain();
+            effects.delay.feedbackNode.gain.value = effects.delay.feedback;
+
+            effects.delay.dryGain = audioContext.createGain();
+            effects.delay.dryGain.gain.value = 1 - effects.delay.mix;
+
+            effects.delay.wetGain = audioContext.createGain();
+            effects.delay.wetGain.gain.value = effects.delay.mix;
+
+            // Connect delay feedback loop
+            effects.delay.node.connect(effects.delay.feedbackNode);
+            effects.delay.feedbackNode.connect(effects.delay.node);
+
+            // Create Reverb (convolver)
+            effects.reverb.node = audioContext.createConvolver();
+            createReverbImpulse(effects.reverb.decay);
+
+            effects.reverb.dryGain = audioContext.createGain();
+            effects.reverb.dryGain.gain.value = 1 - effects.reverb.mix;
+
+            effects.reverb.wetGain = audioContext.createGain();
+            effects.reverb.wetGain.gain.value = effects.reverb.mix;
+
+            // Create Chorus nodes
+            effects.chorus.delayNode = audioContext.createDelay();
+            effects.chorus.delayNode.delayTime.value = 0.03;
+
+            effects.chorus.lfoNode = audioContext.createOscillator();
+            effects.chorus.lfoNode.type = 'sine';
+            effects.chorus.lfoNode.frequency.value = effects.chorus.rate;
+
+            const chorusLfoGain = audioContext.createGain();
+            chorusLfoGain.gain.value = effects.chorus.depth * 0.002;
+
+            effects.chorus.lfoNode.connect(chorusLfoGain);
+            chorusLfoGain.connect(effects.chorus.delayNode.delayTime);
+            effects.chorus.lfoNode.start();
+
+            effects.chorus.dryGain = audioContext.createGain();
+            effects.chorus.dryGain.gain.value = 1 - effects.chorus.mix;
+
+            effects.chorus.wetGain = audioContext.createGain();
+            effects.chorus.wetGain.gain.value = effects.chorus.mix;
+
+            // Connect effects chain
+            rebuildEffectsChain();
+        }
+
+        // Create distortion curve
+        function createDistortionCurve(amount) {
+            const samples = 44100;
+            const curve = new Float32Array(samples);
+            const deg = Math.PI / 180;
+            const k = amount * 10;
+
+            for (let i = 0; i < samples; i++) {
+                const x = (i * 2) / samples - 1;
+                curve[i] = ((3 + k) * x * 20 * deg) / (Math.PI + k * Math.abs(x));
+            }
+            return curve;
+        }
+
+        // Create reverb impulse response
+        function createReverbImpulse(decay) {
+            const sampleRate = audioContext.sampleRate;
+            const length = sampleRate * decay;
+            const impulse = audioContext.createBuffer(2, length, sampleRate);
+
+            for (let channel = 0; channel < 2; channel++) {
+                const channelData = impulse.getChannelData(channel);
+                for (let i = 0; i < length; i++) {
+                    channelData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+                }
+            }
+
+            effects.reverb.node.buffer = impulse;
+        }
+
+        // Rebuild effects chain based on enabled effects
+        function rebuildEffectsChain() {
+            if (!audioContext || !masterGain) return;
+
+            // Disconnect all channels from master
+            for (let channel in channels) {
+                if (channels[channel].panNode) {
+                    channels[channel].panNode.disconnect();
+                }
+            }
+
+            // Build effects chain
+            let currentNode = null;
+            let firstNode = null;
+
+            // EQ
+            if (effects.eq.enabled && effects.eq.bassNode) {
+                effects.eq.bassNode.connect(effects.eq.midNode);
+                effects.eq.midNode.connect(effects.eq.trebleNode);
+                if (!firstNode) firstNode = effects.eq.bassNode;
+                currentNode = effects.eq.trebleNode;
+            }
+
+            // Compressor
+            if (effects.compressor.enabled && effects.compressor.node) {
+                if (currentNode) {
+                    currentNode.connect(effects.compressor.node);
+                } else {
+                    firstNode = effects.compressor.node;
+                }
+                currentNode = effects.compressor.node;
+            }
+
+            // Filter
+            if (effects.filter.enabled && effects.filter.node) {
+                if (currentNode) {
+                    currentNode.connect(effects.filter.node);
+                } else {
+                    firstNode = effects.filter.node;
+                }
+                currentNode = effects.filter.node;
+            }
+
+            // Distortion
+            if (effects.distortion.enabled && effects.distortion.node) {
+                if (currentNode) {
+                    currentNode.connect(effects.distortion.node);
+                } else {
+                    firstNode = effects.distortion.node;
+                }
+                effects.distortion.node.connect(effects.distortion.toneNode);
+                currentNode = effects.distortion.toneNode;
+            }
+
+            // Connect to master (with delay/reverb/chorus as sends if enabled)
+            const outputNode = currentNode || firstNode;
+
+            if (outputNode) {
+                // Connect channels to first effect
+                for (let channel in channels) {
+                    if (channels[channel].panNode) {
+                        channels[channel].panNode.connect(firstNode);
+                    }
+                }
+
+                // Handle delay as send effect
+                if (effects.delay.enabled && effects.delay.node) {
+                    outputNode.connect(effects.delay.dryGain);
+                    outputNode.connect(effects.delay.node);
+                    effects.delay.node.connect(effects.delay.wetGain);
+                    effects.delay.dryGain.connect(masterGain);
+                    effects.delay.wetGain.connect(masterGain);
+                }
+                // Handle reverb as send effect
+                else if (effects.reverb.enabled && effects.reverb.node) {
+                    outputNode.connect(effects.reverb.dryGain);
+                    outputNode.connect(effects.reverb.node);
+                    effects.reverb.node.connect(effects.reverb.wetGain);
+                    effects.reverb.dryGain.connect(masterGain);
+                    effects.reverb.wetGain.connect(masterGain);
+                }
+                // Handle chorus as send effect
+                else if (effects.chorus.enabled && effects.chorus.delayNode) {
+                    outputNode.connect(effects.chorus.dryGain);
+                    outputNode.connect(effects.chorus.delayNode);
+                    effects.chorus.delayNode.connect(effects.chorus.wetGain);
+                    effects.chorus.dryGain.connect(masterGain);
+                    effects.chorus.wetGain.connect(masterGain);
+                }
+                else {
+                    outputNode.connect(masterGain);
+                }
+            } else {
+                // No effects enabled, connect directly to master
+                for (let channel in channels) {
+                    if (channels[channel].panNode) {
+                        channels[channel].panNode.connect(masterGain);
+                    }
+                }
+            }
+        }
+
+        // Toggle effect on/off
+        function toggleEffect(effectName) {
+            effects[effectName].enabled = !effects[effectName].enabled;
+            const toggle = document.getElementById(`${effectName}Toggle`);
+            toggle.classList.toggle('active');
+
+            if (audioContext) {
+                rebuildEffectsChain();
+            }
+        }
+
+        // Update effect parameter
+        function updateEffect(effectName, param, value) {
+            switch (effectName) {
+                case 'reverb':
+                    if (param === 'mix') {
+                        effects.reverb.mix = value / 100;
+                        document.getElementById('reverbMixValue').textContent = `${value}%`;
+                        if (effects.reverb.dryGain) {
+                            effects.reverb.dryGain.gain.value = 1 - effects.reverb.mix;
+                            effects.reverb.wetGain.gain.value = effects.reverb.mix;
+                        }
+                    } else if (param === 'decay') {
+                        effects.reverb.decay = value / 10;
+                        document.getElementById('reverbDecayValue').textContent = `${(value / 10).toFixed(1)}s`;
+                        if (audioContext && effects.reverb.node) {
+                            createReverbImpulse(effects.reverb.decay);
+                        }
+                    }
+                    break;
+
+                case 'delay':
+                    if (param === 'time') {
+                        effects.delay.time = value / 1000;
+                        document.getElementById('delayTimeValue').textContent = `${value}ms`;
+                        if (effects.delay.node) {
+                            effects.delay.node.delayTime.value = effects.delay.time;
+                        }
+                    } else if (param === 'feedback') {
+                        effects.delay.feedback = value / 100;
+                        document.getElementById('delayFeedbackValue').textContent = `${value}%`;
+                        if (effects.delay.feedbackNode) {
+                            effects.delay.feedbackNode.gain.value = effects.delay.feedback;
+                        }
+                    } else if (param === 'mix') {
+                        effects.delay.mix = value / 100;
+                        document.getElementById('delayMixValue').textContent = `${value}%`;
+                        if (effects.delay.dryGain) {
+                            effects.delay.dryGain.gain.value = 1 - effects.delay.mix;
+                            effects.delay.wetGain.gain.value = effects.delay.mix;
+                        }
+                    }
+                    break;
+
+                case 'eq':
+                    if (param === 'bass') {
+                        effects.eq.bass = parseInt(value);
+                        document.getElementById('eqBassValue').textContent = `${value} dB`;
+                        if (effects.eq.bassNode) {
+                            effects.eq.bassNode.gain.value = effects.eq.bass;
+                        }
+                    } else if (param === 'mid') {
+                        effects.eq.mid = parseInt(value);
+                        document.getElementById('eqMidValue').textContent = `${value} dB`;
+                        if (effects.eq.midNode) {
+                            effects.eq.midNode.gain.value = effects.eq.mid;
+                        }
+                    } else if (param === 'treble') {
+                        effects.eq.treble = parseInt(value);
+                        document.getElementById('eqTrebleValue').textContent = `${value} dB`;
+                        if (effects.eq.trebleNode) {
+                            effects.eq.trebleNode.gain.value = effects.eq.treble;
+                        }
+                    }
+                    updateEQVisualizer();
+                    break;
+
+                case 'compressor':
+                    if (param === 'threshold') {
+                        effects.compressor.threshold = parseInt(value);
+                        document.getElementById('compThresholdValue').textContent = `${value} dB`;
+                        if (effects.compressor.node) {
+                            effects.compressor.node.threshold.value = effects.compressor.threshold;
+                        }
+                    } else if (param === 'ratio') {
+                        effects.compressor.ratio = parseInt(value);
+                        document.getElementById('compRatioValue').textContent = `${value}:1`;
+                        if (effects.compressor.node) {
+                            effects.compressor.node.ratio.value = effects.compressor.ratio;
+                        }
+                    } else if (param === 'attack') {
+                        effects.compressor.attack = value / 1000;
+                        document.getElementById('compAttackValue').textContent = `${value}ms`;
+                        if (effects.compressor.node) {
+                            effects.compressor.node.attack.value = effects.compressor.attack;
+                        }
+                    } else if (param === 'release') {
+                        effects.compressor.release = value / 1000;
+                        document.getElementById('compReleaseValue').textContent = `${value}ms`;
+                        if (effects.compressor.node) {
+                            effects.compressor.node.release.value = effects.compressor.release;
+                        }
+                    }
+                    break;
+
+                case 'distortion':
+                    if (param === 'amount') {
+                        effects.distortion.amount = parseInt(value);
+                        document.getElementById('distAmountValue').textContent = `${value}%`;
+                        if (effects.distortion.node) {
+                            effects.distortion.node.curve = createDistortionCurve(effects.distortion.amount);
+                        }
+                    } else if (param === 'tone') {
+                        effects.distortion.tone = parseInt(value);
+                        document.getElementById('distToneValue').textContent = `${value}%`;
+                        if (effects.distortion.toneNode) {
+                            effects.distortion.toneNode.frequency.value = 2000 + (effects.distortion.tone / 100) * 18000;
+                        }
+                    }
+                    break;
+
+                case 'filter':
+                    if (param === 'frequency') {
+                        effects.filter.frequency = parseInt(value);
+                        document.getElementById('filterFreqValue').textContent = `${value} Hz`;
+                        if (effects.filter.node) {
+                            effects.filter.node.frequency.value = effects.filter.frequency;
+                        }
+                    } else if (param === 'q') {
+                        effects.filter.q = value / 10;
+                        document.getElementById('filterQValue').textContent = (value / 10).toFixed(1);
+                        if (effects.filter.node) {
+                            effects.filter.node.Q.value = effects.filter.q;
+                        }
+                    }
+                    break;
+
+                case 'pitch':
+                    if (param === 'semitones') {
+                        effects.pitch.semitones = parseInt(value);
+                        document.getElementById('pitchSemitonesValue').textContent = value;
+                    } else if (param === 'cents') {
+                        effects.pitch.cents = parseInt(value);
+                        document.getElementById('pitchCentsValue').textContent = value;
+                    }
+                    break;
+
+                case 'chorus':
+                    if (param === 'rate') {
+                        effects.chorus.rate = value / 10;
+                        document.getElementById('chorusRateValue').textContent = `${(value / 10).toFixed(1)} Hz`;
+                        if (effects.chorus.lfoNode) {
+                            effects.chorus.lfoNode.frequency.value = effects.chorus.rate;
+                        }
+                    } else if (param === 'depth') {
+                        effects.chorus.depth = value / 100;
+                        document.getElementById('chorusDepthValue').textContent = `${value}%`;
+                    } else if (param === 'mix') {
+                        effects.chorus.mix = value / 100;
+                        document.getElementById('chorusMixValue').textContent = `${value}%`;
+                        if (effects.chorus.dryGain) {
+                            effects.chorus.dryGain.gain.value = 1 - effects.chorus.mix;
+                            effects.chorus.wetGain.gain.value = effects.chorus.mix;
+                        }
+                    }
+                    break;
+            }
+        }
+
+        // Update EQ visualizer
+        function updateEQVisualizer() {
+            const bars = document.querySelectorAll('#eqVisualizer .eq-bar');
+            const values = [
+                50 + effects.eq.bass * 2,
+                55 + effects.eq.bass * 1.5 + effects.eq.mid * 0.5,
+                60 + effects.eq.mid * 2,
+                55 + effects.eq.mid * 0.5 + effects.eq.treble * 1.5,
+                50 + effects.eq.treble * 2
+            ];
+
+            bars.forEach((bar, i) => {
+                bar.style.height = `${Math.max(10, Math.min(100, values[i]))}%`;
+            });
+        }
+
+        // Toggle effects panel visibility
+        function toggleEffectsPanel() {
+            const btn = document.querySelector('.effects-collapse-btn');
+            const content = document.getElementById('effectsContent');
+            btn.classList.toggle('collapsed');
+            content.classList.toggle('collapsed');
+        }
+
+        // Set filter type
+        function setFilterType(type) {
+            effects.filter.type = type;
+            if (effects.filter.node) {
+                effects.filter.node.type = type;
+            }
+
+            // Update UI
+            document.querySelectorAll('.filter-type-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+        }
+
+        // Apply reverb preset
+        function applyReverbPreset(preset) {
+            const presets = {
+                room: { mix: 20, decay: 10 },
+                hall: { mix: 40, decay: 30 },
+                cathedral: { mix: 60, decay: 50 },
+                plate: { mix: 35, decay: 15 }
+            };
+
+            if (presets[preset]) {
+                document.getElementById('reverbMix').value = presets[preset].mix;
+                document.getElementById('reverbDecay').value = presets[preset].decay;
+                updateEffect('reverb', 'mix', presets[preset].mix);
+                updateEffect('reverb', 'decay', presets[preset].decay);
+            }
+        }
+
+        // Apply distortion preset
+        function applyDistortionPreset(preset) {
+            const presets = {
+                soft: { amount: 10, tone: 70 },
+                hard: { amount: 50, tone: 50 },
+                fuzz: { amount: 80, tone: 30 },
+                bitcrush: { amount: 100, tone: 40 }
+            };
+
+            if (presets[preset]) {
+                document.getElementById('distAmount').value = presets[preset].amount;
+                document.getElementById('distTone').value = presets[preset].tone;
+                updateEffect('distortion', 'amount', presets[preset].amount);
+                updateEffect('distortion', 'tone', presets[preset].tone);
+            }
         }
     </script>
 </body>
