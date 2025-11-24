@@ -2,11 +2,15 @@
   "name": "react-converter",
   "version": "1.0.0",
   "type": "module",
+  "bin": {
+    "react-converter": "./bin/react-converter.js"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "server": "node server/index.js"
+    "server": "node server/index.js",
+    "convert": "node bin/react-converter.js"
   },
   "dependencies": {
     "react": "^18.2.0",
