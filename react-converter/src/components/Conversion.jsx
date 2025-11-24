@@ -67,10 +67,6 @@ function Conversion({ fileData, analysisResult, exportOptions, setExportOptions,
     // Extract the component name from the converted code
     const componentName = extractComponentName(code)
 
-    // Always use CDN for preview to ensure React is available
-    const reactCDN = `<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>`
-
     return `
       <!DOCTYPE html>
       <html>
@@ -84,25 +80,28 @@ function Conversion({ fileData, analysisResult, exportOptions, setExportOptions,
         </head>
         <body>
           <div id="root"></div>
-          ${reactCDN}
-          <script>
-            try {
-              ${code}
 
-              // Get the exported component by name
-              const componentName = '${componentName}';
-              const Component = window[componentName] ||
-                               (typeof ${componentName} !== 'undefined' ? ${componentName} : null);
+          <!-- React and ReactDOM -->
+          <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+          <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
 
-              if (Component && typeof ReactDOM !== 'undefined') {
-                const root = ReactDOM.createRoot(document.getElementById('root'));
-                root.render(React.createElement(Component));
-              } else {
-                document.getElementById('root').innerHTML = '<p style="color: orange;">Composant "' + componentName + '" non trouvé</p>';
-              }
-            } catch (e) {
-              console.error('Preview error:', e);
-              document.getElementById('root').innerHTML = '<p style="color: red;">Erreur: ' + e.message + '</p>';
+          <!-- Babel for JSX compilation -->
+          <script src="https://unpkg.com/@babel/standalone@7.23.0/babel.min.js"></script>
+
+          <!-- Component code with JSX - Babel will compile this -->
+          <script type="text/babel" data-presets="react">
+            ${code}
+
+            // Render the component
+            const componentName = '${componentName}';
+            const Component = window[componentName];
+
+            if (Component) {
+              const root = ReactDOM.createRoot(document.getElementById('root'));
+              root.render(<Component />);
+            } else {
+              document.getElementById('root').innerHTML =
+                '<p style="color: orange;">Composant "' + componentName + '" non trouvé</p>';
             }
           </script>
         </body>

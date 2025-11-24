@@ -183,8 +183,7 @@ app.post('/api/analyze', upload.single('file'), (req, res) => {
 
 function transformReactCode(code) {
   let result = removeTypeAnnotations(code)
-  result = transformJSXSimple(result)
-  result = transformImports(result)
+  result = transformImportsForBrowser(result)
   const { code: transformedCode, componentName } = transformExportsWithName(result)
   result = `// Exported component: ${componentName}\n${transformedCode}`
   return result
@@ -192,110 +191,39 @@ function transformReactCode(code) {
 
 function removeTypeAnnotations(code) {
   code = code.replace(/import\s+type\s+\{[^}]*\}\s+from\s+['"][^'"]+['"]\s*;?/g, '')
-  code = code.replace(/interface\s+\w+\s*\{[^}]*\}/g, '')
+  code = code.replace(/interface\s+\w+\s*\{[^}]*\}/gs, '')
   code = code.replace(/type\s+\w+\s*=\s*[^;]+;/g, '')
-  code = code.replace(/:\s*\w+(\[\])?(\s*\|\s*\w+)*/g, '')
-  code = code.replace(/<\w+(\s*,\s*\w+)*>/g, '')
+  code = code.replace(/:\s*\w+(\[\])?(?=\s*[,)=])/g, '')
   return code
 }
 
-function transformJSXSimple(code) {
-  // Transform self-closing tags
-  code = code.replace(
-    /<(\w+)([^>]*?)\/>/g,
-    (match, tag, attrs) => {
-      const props = parseAttributes(attrs)
-      const tagName = /^[A-Z]/.test(tag) ? tag : `"${tag}"`
-      return `React.createElement(${tagName}, ${props})`
-    }
-  )
+function transformImportsForBrowser(code) {
+  // Find React hooks being imported
+  const hooksMatch = code.match(/import\s+\{([^}]+)\}\s+from\s+['"]react['"]/)
+  const hooks = []
 
-  // Transform opening/closing tags iteratively
-  let iterations = 0
-  const maxIterations = 100
-
-  while (/<(\w+)([^>]*)>([^<]*)<\/\1>/.test(code) && iterations < maxIterations) {
-    code = code.replace(
-      /<(\w+)([^>]*)>([^<]*)<\/\1>/g,
-      (match, tag, attrs, children) => {
-        const props = parseAttributes(attrs)
-        const tagName = /^[A-Z]/.test(tag) ? tag : `"${tag}"`
-        const childContent = children.trim()
-
-        if (!childContent) {
-          return `React.createElement(${tagName}, ${props})`
-        }
-
-        // Handle text with expressions
-        if (childContent.includes('{')) {
-          const textParts = childContent.split(/\{[^}]+\}/)
-          const exprParts = [...childContent.matchAll(/\{([^}]+)\}/g)].map(m => m[1])
-
-          let result = `React.createElement(${tagName}, ${props}`
-          for (let i = 0; i < textParts.length; i++) {
-            if (textParts[i].trim()) {
-              result += `, "${textParts[i].trim()}"`
-            }
-            if (exprParts[i]) {
-              result += `, ${exprParts[i]}`
-            }
-          }
-          return result + ')'
-        }
-
-        return `React.createElement(${tagName}, ${props}, "${childContent}")`
-      }
-    )
-    iterations++
+  if (hooksMatch) {
+    const hooksList = hooksMatch[1].split(',').map(h => h.trim())
+    hooks.push(...hooksList)
   }
 
-  return code
-}
-
-function parseAttributes(attrs) {
-  if (!attrs || !attrs.trim()) return 'null'
-
-  const props = {}
-  const attrRegex = /(\w+)(?:=(?:\{([^}]+)\}|"([^"]+)"))?/g
-  let match
-
-  while ((match = attrRegex.exec(attrs)) !== null) {
-    const [, name, jsValue, stringValue] = match
-    if (name === 'className') {
-      props.className = stringValue ? `'${stringValue}'` : jsValue
-    } else if (jsValue) {
-      props[name] = jsValue
-    } else if (stringValue) {
-      props[name] = `'${stringValue}'`
-    } else {
-      props[name] = 'true'
-    }
-  }
-
-  if (Object.keys(props).length === 0) return 'null'
-
-  return '{' + Object.entries(props).map(([k, v]) => `${k}: ${v}`).join(', ') + '}'
-}
-
-function processChildren(children) {
-  if (!children || !children.trim()) return ''
-  const trimmed = children.trim()
-  if (!trimmed.includes('<')) {
-    if (trimmed.includes('{')) {
-      return trimmed.replace(/\{([^}]+)\}/g, '$1')
-    }
-    return `'${trimmed}'`
-  }
-  return trimmed
-}
-
-function transformImports(code) {
-  code = code.replace(/import\s+React.*from\s+['"]react['"]\s*;?\n?/g, '')
+  // Remove all React imports
+  code = code.replace(/import\s+React\s*,?\s*\{[^}]*\}\s+from\s+['"]react['"]\s*;?\n?/g, '')
+  code = code.replace(/import\s+React\s+from\s+['"]react['"]\s*;?\n?/g, '')
   code = code.replace(/import\s+\{[^}]*\}\s+from\s+['"]react['"]\s*;?\n?/g, '')
+
+  // Add hooks destructuring at the top if hooks were imported
+  if (hooks.length > 0) {
+    const hooksDestructure = `const { ${hooks.join(', ')} } = React;\n`
+    code = hooksDestructure + code
+  }
+
+  // Comment out other imports
   code = code.replace(
     /import\s+(\{[^}]+\}|\w+)\s+from\s+['"]([^'"]+)['"]\s*;?/g,
-    '// Imported from $2: $1'
+    '// Dependency: $2 ($1)'
   )
+
   return code
 }
 
@@ -344,26 +272,10 @@ function minifyCode(code, removeComments = true) {
     code = code.replace(/\/\*[\s\S]*?\*\//g, '')
   }
 
-  // Normalize whitespace (but preserve necessary spaces)
-  code = code.split('\n').map(line => line.trim()).filter(line => line).join('\n')
-
-  // Remove extra blank lines
-  code = code.replace(/\n{2,}/g, '\n')
-
-  // Safe minification: only remove clearly unnecessary whitespace
-  code = code.replace(/\s*([{}();,:])\s*/g, '$1')
-
-  // Add back necessary spaces
-  code = code.replace(/\bfunction\s*\(/g, 'function(')
-  code = code.replace(/\)\s*\{/g, '){')
-  code = code.replace(/\}\s*else\s*\{/g, '}else{')
-  code = code.replace(/\bif\s*\(/g, 'if(')
-  code = code.replace(/\bfor\s*\(/g, 'for(')
-  code = code.replace(/\bwhile\s*\(/g, 'while(')
-  code = code.replace(/\breturn\s+/g, 'return ')
-  code = code.replace(/\bconst\s+/g, 'const ')
-  code = code.replace(/\blet\s+/g, 'let ')
-  code = code.replace(/\bvar\s+/g, 'var ')
+  // Only trim lines and remove extra blank lines
+  // Don't aggressively minify as it can break JSX
+  code = code.split('\n').map(line => line.trimEnd()).join('\n')
+  code = code.replace(/\n{3,}/g, '\n\n')
 
   return code.trim()
 }

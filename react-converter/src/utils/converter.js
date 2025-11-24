@@ -1,64 +1,24 @@
 /**
- * Transform React/JSX code to vanilla JavaScript using Babel
+ * Transform React/JSX code for standalone use
+ * Uses Babel in-browser compilation instead of manual JSX transformation
+ *
  * @param {string} code - The React/JSX source code
- * @returns {Promise<string>} The transformed JavaScript code
+ * @returns {Promise<string>} The transformed code ready for browser
  */
 export async function transformReactCode(code) {
-  // Load Babel if not already loaded
-  if (typeof window !== 'undefined' && !window.Babel) {
-    await loadBabel()
-  }
-
   // Remove TypeScript type annotations if present
   let result = removeTypeAnnotations(code)
 
-  // Transform using Babel if available
-  if (typeof window !== 'undefined' && window.Babel) {
-    try {
-      const output = window.Babel.transform(result, {
-        presets: ['react'],
-        plugins: []
-      })
-      result = output.code
-    } catch (error) {
-      console.error('Babel transform error:', error)
-      // Fallback to simple transformation
-      result = transformJSXSimple(result)
-    }
-  } else {
-    // Server-side or no Babel: use simple transformation
-    result = transformJSXSimple(result)
-  }
+  // Extract React hooks from imports and add destructuring
+  result = transformImportsForBrowser(result)
 
-  // Transform ES6 imports to work standalone
-  result = transformImports(result)
-
-  // Transform exports and extract component name
+  // Transform exports to window assignments
   const { code: transformedCode, componentName } = transformExports(result)
 
-  // Store component name for later use
-  result = transformedCode
-  result = `// Exported component: ${componentName}\n${result}`
+  // Add component name marker
+  result = `// Exported component: ${componentName}\n${transformedCode}`
 
   return result
-}
-
-/**
- * Load Babel standalone script
- */
-async function loadBabel() {
-  return new Promise((resolve, reject) => {
-    if (window.Babel) {
-      resolve()
-      return
-    }
-
-    const script = document.createElement('script')
-    script.src = 'https://unpkg.com/@babel/standalone@7.23.0/babel.min.js'
-    script.onload = resolve
-    script.onerror = reject
-    document.head.appendChild(script)
-  })
 }
 
 /**
@@ -69,135 +29,46 @@ function removeTypeAnnotations(code) {
   code = code.replace(/import\s+type\s+\{[^}]*\}\s+from\s+['"][^'"]+['"]\s*;?/g, '')
 
   // Remove interface declarations
-  code = code.replace(/interface\s+\w+\s*\{[^}]*\}/g, '')
+  code = code.replace(/interface\s+\w+\s*\{[^}]*\}/gs, '')
 
   // Remove type declarations
   code = code.replace(/type\s+\w+\s*=\s*[^;]+;/g, '')
 
-  // Remove type annotations from function parameters and returns
-  code = code.replace(/:\s*\w+(\[\])?\s*(?=[,)\]=])/g, '')
-
-  // Remove generic type parameters from function calls
-  code = code.replace(/<\w+(\s*,\s*\w+)*>\s*\(/g, '(')
+  // Remove inline type annotations (simplified)
+  code = code.replace(/:\s*\w+(\[\])?(?=\s*[,)=])/g, '')
 
   return code
 }
 
 /**
- * Simple JSX transformation fallback (when Babel is not available)
+ * Transform imports for browser use
+ * Converts ES6 imports to work with global React
  */
-function transformJSXSimple(code) {
-  // This is a basic fallback - Babel should be used for proper transformation
+function transformImportsForBrowser(code) {
+  // Find React hooks being imported
+  const hooksMatch = code.match(/import\s+\{([^}]+)\}\s+from\s+['"]react['"]/)
+  const hooks = []
 
-  // Transform self-closing tags
-  code = code.replace(
-    /<(\w+)([^>]*?)\/>/g,
-    (match, tag, attrs) => {
-      const props = parseAttributes(attrs)
-      const tagName = /^[A-Z]/.test(tag) ? tag : `"${tag}"`
-      return `React.createElement(${tagName}, ${props})`
-    }
-  )
-
-  // Transform simple opening/closing tags
-  let iterations = 0
-  const maxIterations = 100
-
-  while (/<(\w+)([^>]*)>([^<]*)<\/\1>/.test(code) && iterations < maxIterations) {
-    code = code.replace(
-      /<(\w+)([^>]*)>([^<]*)<\/\1>/g,
-      (match, tag, attrs, children) => {
-        const props = parseAttributes(attrs)
-        const tagName = /^[A-Z]/.test(tag) ? tag : `"${tag}"`
-        const childContent = children.trim()
-
-        if (!childContent) {
-          return `React.createElement(${tagName}, ${props})`
-        }
-
-        // Handle text with expressions
-        if (childContent.includes('{')) {
-          const processed = childContent.replace(/\{([^}]+)\}/g, ', $1')
-          const textParts = childContent.split(/\{[^}]+\}/)
-          const exprParts = [...childContent.matchAll(/\{([^}]+)\}/g)].map(m => m[1])
-
-          let result = `React.createElement(${tagName}, ${props}`
-          for (let i = 0; i < textParts.length; i++) {
-            if (textParts[i].trim()) {
-              result += `, "${textParts[i].trim()}"`
-            }
-            if (exprParts[i]) {
-              result += `, ${exprParts[i]}`
-            }
-          }
-          return result + ')'
-        }
-
-        return `React.createElement(${tagName}, ${props}, "${childContent}")`
-      }
-    )
-    iterations++
+  if (hooksMatch) {
+    const hooksList = hooksMatch[1].split(',').map(h => h.trim())
+    hooks.push(...hooksList)
   }
 
-  return code
-}
-
-/**
- * Parse JSX attributes to object notation
- */
-function parseAttributes(attrs) {
-  if (!attrs || !attrs.trim()) return 'null'
-
-  const props = {}
-
-  // Match different attribute patterns
-  const patterns = [
-    /(\w+)=\{([^}]+)\}/g,  // JSX expression: attr={value}
-    /(\w+)="([^"]+)"/g,     // String: attr="value"
-    /(\w+)='([^']+)'/g,     // String: attr='value'
-  ]
-
-  for (const pattern of patterns) {
-    let match
-    while ((match = pattern.exec(attrs)) !== null) {
-      const [, name, value] = match
-      if (pattern.source.includes('{')) {
-        props[name] = value
-      } else {
-        props[name] = `"${value}"`
-      }
-    }
-  }
-
-  // Boolean attributes
-  const booleanMatch = attrs.match(/(?:^|\s)(\w+)(?=\s|$|\/)/g)
-  if (booleanMatch) {
-    booleanMatch.forEach(attr => {
-      const name = attr.trim()
-      if (name && !props[name]) {
-        props[name] = 'true'
-      }
-    })
-  }
-
-  if (Object.keys(props).length === 0) return 'null'
-
-  return '{ ' + Object.entries(props).map(([k, v]) => `${k}: ${v}`).join(', ') + ' }'
-}
-
-/**
- * Transform ES6 imports
- */
-function transformImports(code) {
-  // Remove React imports (will use global React)
+  // Remove all React imports
   code = code.replace(/import\s+React\s*,?\s*\{[^}]*\}\s+from\s+['"]react['"]\s*;?\n?/g, '')
   code = code.replace(/import\s+React\s+from\s+['"]react['"]\s*;?\n?/g, '')
   code = code.replace(/import\s+\{[^}]*\}\s+from\s+['"]react['"]\s*;?\n?/g, '')
 
-  // Transform other imports to comments
+  // Add hooks destructuring at the top if hooks were imported
+  if (hooks.length > 0) {
+    const hooksDestructure = `const { ${hooks.join(', ')} } = React;\n`
+    code = hooksDestructure + code
+  }
+
+  // Comment out other imports
   code = code.replace(
     /import\s+(\{[^}]+\}|\w+)\s+from\s+['"]([^'"]+)['"]\s*;?/g,
-    '// Dependency: $2'
+    '// Dependency: $2 ($1)'
   )
 
   return code
@@ -209,7 +80,7 @@ function transformImports(code) {
 function transformExports(code) {
   let componentName = 'Component'
 
-  // Find and transform default export
+  // Find and transform default export (variable name)
   const defaultExportMatch = code.match(/export\s+default\s+(\w+)\s*;?/)
   if (defaultExportMatch) {
     componentName = defaultExportMatch[1]
@@ -222,6 +93,16 @@ function transformExports(code) {
     componentName = defaultFuncMatch[1]
     code = code.replace(/export\s+default\s+function\s+(\w+)/g, `function $1`)
     code += `\nwindow.${componentName} = ${componentName};`
+  }
+
+  // Find export default arrow function with const
+  const arrowFuncMatch = code.match(/const\s+(\w+)\s*=\s*\([^)]*\)\s*=>/)
+  if (arrowFuncMatch && !componentName.match(/^[A-Z]/)) {
+    // If we haven't found a proper component name yet, use this one
+    const potentialName = arrowFuncMatch[1]
+    if (potentialName[0] === potentialName[0].toUpperCase()) {
+      componentName = potentialName
+    }
   }
 
   // Transform named exports
@@ -242,7 +123,7 @@ function transformExports(code) {
 }
 
 /**
- * Extract component name from code
+ * Extract component name from transformed code
  */
 export function extractComponentName(code) {
   // Check for comment with component name
@@ -263,7 +144,7 @@ export function extractComponentName(code) {
     return funcMatch[1]
   }
 
-  // Check for const with capital letter
+  // Check for const with capital letter (arrow function)
   const constMatch = code.match(/const\s+([A-Z]\w*)\s*=/)
   if (constMatch) {
     return constMatch[1]
@@ -280,45 +161,28 @@ export function applyTreeShaking(code) {
   code = code.replace(/^\s*[\r\n]/gm, '')
   code = code.replace(/\n{3,}/g, '\n\n')
 
-  // Remove unused imports (commented out)
+  // Remove dependency comments
   code = code.replace(/\/\/\s*Dependency:.*\n/g, '')
 
   return code.trim()
 }
 
 /**
- * Minify JavaScript code (safe minification)
+ * Light minification that doesn't break code
+ * For JSX code, we only do safe transformations
  */
 export async function minifyCode(code, removeComments = true) {
-  // Remove comments
   if (removeComments) {
-    // Remove single-line comments (but not URLs)
-    code = code.replace(/(?<!:)\/\/(?!.*unpkg|.*cdn).*$/gm, '')
+    // Remove single-line comments (but preserve component name marker)
+    code = code.replace(/\/\/(?!\s*Exported component:).*$/gm, '')
     // Remove multi-line comments
     code = code.replace(/\/\*[\s\S]*?\*\//g, '')
   }
 
-  // Normalize whitespace (but preserve necessary spaces)
-  code = code.split('\n').map(line => line.trim()).filter(line => line).join('\n')
-
-  // Remove extra blank lines
-  code = code.replace(/\n{2,}/g, '\n')
-
-  // Safe minification: only remove clearly unnecessary whitespace
-  // Remove spaces around specific operators
-  code = code.replace(/\s*([{}();,:])\s*/g, '$1')
-
-  // Add back necessary spaces
-  code = code.replace(/\bfunction\s*\(/g, 'function(')
-  code = code.replace(/\)\s*\{/g, '){')
-  code = code.replace(/\}\s*else\s*\{/g, '}else{')
-  code = code.replace(/\bif\s*\(/g, 'if(')
-  code = code.replace(/\bfor\s*\(/g, 'for(')
-  code = code.replace(/\bwhile\s*\(/g, 'while(')
-  code = code.replace(/\breturn\s+/g, 'return ')
-  code = code.replace(/\bconst\s+/g, 'const ')
-  code = code.replace(/\blet\s+/g, 'let ')
-  code = code.replace(/\bvar\s+/g, 'var ')
+  // Only trim lines and remove extra blank lines
+  // Don't aggressively minify as it can break JSX
+  code = code.split('\n').map(line => line.trimEnd()).join('\n')
+  code = code.replace(/\n{3,}/g, '\n\n')
 
   return code.trim()
 }

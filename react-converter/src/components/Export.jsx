@@ -32,14 +32,6 @@ function Export({ fileData, conversionResult, exportOptions, onBack, onReset }) 
     // Extract component name from the code
     const componentName = extractComponentName(conversionResult.code)
 
-    // Always include React CDN for the exported file
-    const reactScripts = exportOptions.mode === 'cdn'
-      ? `<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>`
-      : `<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <!-- Mode inline: React inclus via CDN pour compatibilité -->`
-
     return `<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -57,20 +49,28 @@ function Export({ fileData, conversionResult, exportOptions, onBack, onReset }) 
 </head>
 <body>
     <div id="root"></div>
-    ${reactScripts}
-    <script>
+
+    <!-- React and ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+    <!-- Babel for JSX compilation -->
+    <script src="https://unpkg.com/@babel/standalone@7.23.0/babel.min.js"></script>
+
+    <!-- Component code with JSX -->
+    <script type="text/babel" data-presets="react">
     ${conversionResult.code}
 
     // Auto-render component: ${componentName}
     (function() {
-        var Component = window['${componentName}'] ||
-                       (typeof ${componentName} !== 'undefined' ? ${componentName} : null);
+        const Component = window['${componentName}'];
 
-        if (Component && typeof ReactDOM !== 'undefined') {
-            var root = ReactDOM.createRoot(document.getElementById('root'));
-            root.render(React.createElement(Component));
+        if (Component) {
+            const root = ReactDOM.createRoot(document.getElementById('root'));
+            root.render(<Component />);
         } else {
-            document.getElementById('root').innerHTML = '<p style="color: red;">Erreur: Composant ${componentName} non trouvé</p>';
+            document.getElementById('root').innerHTML =
+                '<p style="color: red;">Erreur: Composant ${componentName} non trouvé</p>';
         }
     })();
     </script>
