@@ -183,9 +183,10 @@ app.post('/api/analyze', upload.single('file'), (req, res) => {
 
 function transformReactCode(code) {
   let result = removeTypeAnnotations(code)
-  result = transformJSX(result)
+  result = transformJSXSimple(result)
   result = transformImports(result)
-  result = transformExports(result)
+  const { code: transformedCode, componentName } = transformExportsWithName(result)
+  result = `// Exported component: ${componentName}\n${transformedCode}`
   return result
 }
 
@@ -198,24 +199,55 @@ function removeTypeAnnotations(code) {
   return code
 }
 
-function transformJSX(code) {
+function transformJSXSimple(code) {
+  // Transform self-closing tags
   code = code.replace(
     /<(\w+)([^>]*?)\/>/g,
     (match, tag, attrs) => {
       const props = parseAttributes(attrs)
-      return `React.createElement('${tag.toLowerCase()}', ${props})`
+      const tagName = /^[A-Z]/.test(tag) ? tag : `"${tag}"`
+      return `React.createElement(${tagName}, ${props})`
     }
   )
 
-  code = code.replace(
-    /<(\w+)([^>]*)>([\s\S]*?)<\/\1>/g,
-    (match, tag, attrs, children) => {
-      const props = parseAttributes(attrs)
-      const processedChildren = processChildren(children)
-      const tagName = tag[0] === tag[0].toUpperCase() ? tag : `'${tag.toLowerCase()}'`
-      return `React.createElement(${tagName}, ${props}${processedChildren ? ', ' + processedChildren : ''})`
-    }
-  )
+  // Transform opening/closing tags iteratively
+  let iterations = 0
+  const maxIterations = 100
+
+  while (/<(\w+)([^>]*)>([^<]*)<\/\1>/.test(code) && iterations < maxIterations) {
+    code = code.replace(
+      /<(\w+)([^>]*)>([^<]*)<\/\1>/g,
+      (match, tag, attrs, children) => {
+        const props = parseAttributes(attrs)
+        const tagName = /^[A-Z]/.test(tag) ? tag : `"${tag}"`
+        const childContent = children.trim()
+
+        if (!childContent) {
+          return `React.createElement(${tagName}, ${props})`
+        }
+
+        // Handle text with expressions
+        if (childContent.includes('{')) {
+          const textParts = childContent.split(/\{[^}]+\}/)
+          const exprParts = [...childContent.matchAll(/\{([^}]+)\}/g)].map(m => m[1])
+
+          let result = `React.createElement(${tagName}, ${props}`
+          for (let i = 0; i < textParts.length; i++) {
+            if (textParts[i].trim()) {
+              result += `, "${textParts[i].trim()}"`
+            }
+            if (exprParts[i]) {
+              result += `, ${exprParts[i]}`
+            }
+          }
+          return result + ')'
+        }
+
+        return `React.createElement(${tagName}, ${props}, "${childContent}")`
+      }
+    )
+    iterations++
+  }
 
   return code
 }
@@ -267,14 +299,36 @@ function transformImports(code) {
   return code
 }
 
-function transformExports(code) {
-  code = code.replace(/export\s+default\s+(\w+)\s*;?/g, 'window.$1 = $1;')
+function transformExportsWithName(code) {
+  let componentName = 'Component'
+
+  // Find and transform default export
+  const defaultExportMatch = code.match(/export\s+default\s+(\w+)\s*;?/)
+  if (defaultExportMatch) {
+    componentName = defaultExportMatch[1]
+    code = code.replace(/export\s+default\s+(\w+)\s*;?/g, `window.$1 = $1;`)
+  }
+
+  // Find export default function
+  const defaultFuncMatch = code.match(/export\s+default\s+function\s+(\w+)/)
+  if (defaultFuncMatch) {
+    componentName = defaultFuncMatch[1]
+    code = code.replace(/export\s+default\s+function\s+(\w+)/g, `function $1`)
+    code += `\nwindow.${componentName} = ${componentName};`
+  }
+
+  // Transform named exports
   code = code.replace(/export\s+\{([^}]+)\}\s*;?/g, (match, names) => {
     return names.split(',').map(n => `window.${n.trim()} = ${n.trim()};`).join('\n')
   })
+
+  // Transform export function
   code = code.replace(/export\s+function\s+(\w+)/g, 'function $1')
+
+  // Transform export const
   code = code.replace(/export\s+const\s+(\w+)/g, 'const $1')
-  return code
+
+  return { code, componentName }
 }
 
 function applyTreeShaking(code) {
@@ -285,20 +339,31 @@ function applyTreeShaking(code) {
 
 function minifyCode(code, removeComments = true) {
   if (removeComments) {
-    code = code.replace(/\/\/.*$/gm, '')
+    // Remove single-line comments (but preserve component name comment)
+    code = code.replace(/\/\/(?!\s*Exported component:).*$/gm, '')
     code = code.replace(/\/\*[\s\S]*?\*\//g, '')
   }
 
-  code = code.replace(/\s+/g, ' ')
-  code = code.replace(/\s*([{}\[\]();,:])\s*/g, '$1')
-  code = code.replace(/\s*([+\-*\/=<>!&|])\s*/g, '$1')
-  code = code.replace(/;}/g, '}')
-  code = code.replace(/\bfunction\(/g, 'function (')
-  code = code.replace(/\bif\(/g, 'if (')
-  code = code.replace(/\bfor\(/g, 'for (')
-  code = code.replace(/\bwhile\(/g, 'while (')
-  code = code.replace(/\breturn\{/g, 'return {')
-  code = code.replace(/\breturn\(/g, 'return (')
+  // Normalize whitespace (but preserve necessary spaces)
+  code = code.split('\n').map(line => line.trim()).filter(line => line).join('\n')
+
+  // Remove extra blank lines
+  code = code.replace(/\n{2,}/g, '\n')
+
+  // Safe minification: only remove clearly unnecessary whitespace
+  code = code.replace(/\s*([{}();,:])\s*/g, '$1')
+
+  // Add back necessary spaces
+  code = code.replace(/\bfunction\s*\(/g, 'function(')
+  code = code.replace(/\)\s*\{/g, '){')
+  code = code.replace(/\}\s*else\s*\{/g, '}else{')
+  code = code.replace(/\bif\s*\(/g, 'if(')
+  code = code.replace(/\bfor\s*\(/g, 'for(')
+  code = code.replace(/\bwhile\s*\(/g, 'while(')
+  code = code.replace(/\breturn\s+/g, 'return ')
+  code = code.replace(/\bconst\s+/g, 'const ')
+  code = code.replace(/\blet\s+/g, 'let ')
+  code = code.replace(/\bvar\s+/g, 'var ')
 
   return code.trim()
 }

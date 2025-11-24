@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { transformReactCode, minifyCode, applyTreeShaking } from '../utils/converter'
+import { transformReactCode, minifyCode, applyTreeShaking, extractComponentName } from '../utils/converter'
 
 function Conversion({ fileData, analysisResult, exportOptions, setExportOptions, onConversionComplete, onNext, onBack }) {
   const [isConverting, setIsConverting] = useState(false)
@@ -64,22 +64,22 @@ function Conversion({ fileData, analysisResult, exportOptions, setExportOptions,
   }
 
   const generatePreviewHTML = (code, mode) => {
-    const reactCDN = mode === 'cdn'
-      ? `<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
-         <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>`
-      : `<script>
-          // Inline React (minimal implementation for preview)
-          ${getInlineReact()}
-         </script>`
+    // Extract the component name from the converted code
+    const componentName = extractComponentName(code)
+
+    // Always use CDN for preview to ensure React is available
+    const reactCDN = `<script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>`
 
     return `
       <!DOCTYPE html>
       <html>
         <head>
           <style>
-            body { font-family: sans-serif; padding: 20px; }
+            body { font-family: sans-serif; padding: 20px; margin: 0; }
             .counter { text-align: center; }
             button { margin: 5px; padding: 10px 20px; cursor: pointer; }
+            * { box-sizing: border-box; }
           </style>
         </head>
         <body>
@@ -89,16 +89,19 @@ function Conversion({ fileData, analysisResult, exportOptions, setExportOptions,
             try {
               ${code}
 
-              // Try to render the exported component
-              const Component = typeof Counter !== 'undefined' ? Counter :
-                               typeof App !== 'undefined' ? App :
-                               typeof module !== 'undefined' ? module.exports.default : null;
+              // Get the exported component by name
+              const componentName = '${componentName}';
+              const Component = window[componentName] ||
+                               (typeof ${componentName} !== 'undefined' ? ${componentName} : null);
 
               if (Component && typeof ReactDOM !== 'undefined') {
                 const root = ReactDOM.createRoot(document.getElementById('root'));
                 root.render(React.createElement(Component));
+              } else {
+                document.getElementById('root').innerHTML = '<p style="color: orange;">Composant "' + componentName + '" non trouvé</p>';
               }
             } catch (e) {
+              console.error('Preview error:', e);
               document.getElementById('root').innerHTML = '<p style="color: red;">Erreur: ' + e.message + '</p>';
             }
           </script>

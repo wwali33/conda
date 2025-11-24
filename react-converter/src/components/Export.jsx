@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { extractComponentName } from '../utils/converter'
 
 function Export({ fileData, conversionResult, exportOptions, onBack, onReset }) {
   const [isExporting, setIsExporting] = useState(false)
@@ -28,10 +29,16 @@ function Export({ fileData, conversionResult, exportOptions, onBack, onReset }) 
   }
 
   const generateExportContent = () => {
+    // Extract component name from the code
+    const componentName = extractComponentName(conversionResult.code)
+
+    // Always include React CDN for the exported file
     const reactScripts = exportOptions.mode === 'cdn'
       ? `<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>`
-      : '<!-- React bundled inline -->'
+      : `<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Mode inline: React inclus via CDN pour compatibilité -->`
 
     return `<!DOCTYPE html>
 <html lang="fr">
@@ -45,6 +52,7 @@ function Export({ fileData, conversionResult, exportOptions, onBack, onReset }) 
             margin: 0;
             padding: 20px;
         }
+        * { box-sizing: border-box; }
     </style>
 </head>
 <body>
@@ -53,15 +61,16 @@ function Export({ fileData, conversionResult, exportOptions, onBack, onReset }) 
     <script>
     ${conversionResult.code}
 
-    // Auto-render component
+    // Auto-render component: ${componentName}
     (function() {
-        const Component = typeof Counter !== 'undefined' ? Counter :
-                         typeof App !== 'undefined' ? App :
-                         typeof module !== 'undefined' && module.exports ? module.exports.default : null;
+        var Component = window['${componentName}'] ||
+                       (typeof ${componentName} !== 'undefined' ? ${componentName} : null);
 
         if (Component && typeof ReactDOM !== 'undefined') {
-            const root = ReactDOM.createRoot(document.getElementById('root'));
+            var root = ReactDOM.createRoot(document.getElementById('root'));
             root.render(React.createElement(Component));
+        } else {
+            document.getElementById('root').innerHTML = '<p style="color: red;">Erreur: Composant ${componentName} non trouvé</p>';
         }
     })();
     </script>
