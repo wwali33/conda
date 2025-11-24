@@ -198,23 +198,31 @@ function removeTypeAnnotations(code) {
 }
 
 function transformImportsForBrowser(code) {
-  // Find React hooks being imported
-  const hooksMatch = code.match(/import\s+\{([^}]+)\}\s+from\s+['"]react['"]/)
+  // Find React hooks being imported - handle multiple patterns
   const hooks = []
 
-  if (hooksMatch) {
-    const hooksList = hooksMatch[1].split(',').map(h => h.trim())
+  // Pattern 1: import { useState, useEffect } from 'react'
+  const hooksOnlyMatch = code.match(/import\s+\{([^}]+)\}\s+from\s+['"]react['"]/)
+  if (hooksOnlyMatch) {
+    const hooksList = hooksOnlyMatch[1].split(',').map(h => h.trim())
+    hooks.push(...hooksList)
+  }
+
+  // Pattern 2: import React, { useState, useEffect } from 'react'
+  const reactWithHooksMatch = code.match(/import\s+React\s*,\s*\{([^}]+)\}\s+from\s+['"]react['"]/)
+  if (reactWithHooksMatch) {
+    const hooksList = reactWithHooksMatch[1].split(',').map(h => h.trim())
     hooks.push(...hooksList)
   }
 
   // Remove all React imports
-  code = code.replace(/import\s+React\s*,?\s*\{[^}]*\}\s+from\s+['"]react['"]\s*;?\n?/g, '')
+  code = code.replace(/import\s+React\s*,\s*\{[^}]*\}\s+from\s+['"]react['"]\s*;?\n?/g, '')
   code = code.replace(/import\s+React\s+from\s+['"]react['"]\s*;?\n?/g, '')
   code = code.replace(/import\s+\{[^}]*\}\s+from\s+['"]react['"]\s*;?\n?/g, '')
 
   // Add hooks destructuring at the top if hooks were imported
   if (hooks.length > 0) {
-    const hooksDestructure = `const { ${hooks.join(', ')} } = React;\n`
+    const hooksDestructure = `const { ${hooks.join(', ')} } = React;\n\n`
     code = hooksDestructure + code
   }
 
