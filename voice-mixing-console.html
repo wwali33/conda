@@ -1,0 +1,2490 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Console de Mixage Vocale Professionnelle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #1a1a2e 100%);
+            min-height: 100vh;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .navbar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px 30px;
+            background: rgba(30, 30, 50, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-item {
+            padding: 12px 25px;
+            margin: 0 5px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-item.active {
+            background: rgba(138, 43, 226, 0.3);
+            border: 1px solid rgba(138, 43, 226, 0.5);
+        }
+
+        .nav-icon {
+            font-size: 16px;
+        }
+
+        /* Main Container */
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(30, 30, 50, 0.6);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Timeline */
+        .timeline-card {
+            margin-bottom: 20px;
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .timeline-time {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+        }
+
+        .timeline-track {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            gap: 15px;
+        }
+
+        .track-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .track-indicator.blue { background: #4fc3f7; }
+        .track-indicator.pink { background: #f06292; }
+
+        .track-name {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Channel Strips */
+        .channels-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .channel-strip {
+            background: rgba(20, 20, 40, 0.8);
+            border-radius: 12px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .channel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .channel-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .channel-active {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #f06292;
+        }
+
+        .channel-active.blue { background: #4fc3f7; }
+
+        .channel-control {
+            margin-bottom: 15px;
+        }
+
+        .control-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 8px;
+        }
+
+        /* Sliders */
+        .slider-container {
+            position: relative;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin: 10px 0;
+        }
+
+        .slider-track {
+            position: absolute;
+            height: 100%;
+            background: linear-gradient(90deg, #9c27b0, #f06292);
+            border-radius: 3px;
+            transition: width 0.1s ease;
+        }
+
+        .slider-thumb {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: #f06292;
+            border-radius: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(240, 98, 146, 0.5);
+            transition: transform 0.1s ease;
+        }
+
+        .slider-thumb:hover {
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #f06292;
+            border-radius: 50%;
+            margin-top: -5px;
+            box-shadow: 0 2px 8px rgba(240, 98, 146, 0.5);
+        }
+
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: #f06292;
+            border-radius: 50%;
+            border: none;
+            box-shadow: 0 2px 8px rgba(240, 98, 146, 0.5);
+        }
+
+        /* Channel Buttons */
+        .channel-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .channel-btn {
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .channel-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .channel-btn.active {
+            background: rgba(240, 98, 146, 0.3);
+            color: #f06292;
+        }
+
+        .channel-btn.solo.active {
+            background: rgba(255, 193, 7, 0.3);
+            color: #ffc107;
+        }
+
+        .channel-btn.mute.active {
+            background: rgba(244, 67, 54, 0.3);
+            color: #f44336;
+        }
+
+        /* Master Output */
+        .master-output {
+            margin-bottom: 20px;
+        }
+
+        .master-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .master-icon {
+            font-size: 18px;
+        }
+
+        .volume-display {
+            text-align: right;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 5px;
+        }
+
+        .export-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #9c27b0, #f06292);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(156, 39, 176, 0.4);
+        }
+
+        /* Right Panel */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Master Control */
+        .master-control {
+            padding: 20px;
+        }
+
+        .global-volume {
+            margin-bottom: 20px;
+        }
+
+        .global-volume-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .volume-value {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+        }
+
+        /* VU Meter */
+        .vu-meter {
+            margin-bottom: 20px;
+        }
+
+        .vu-meter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .vu-meter-label {
+            font-size: 14px;
+        }
+
+        .vu-meter-value {
+            font-size: 12px;
+            color: #4fc3f7;
+        }
+
+        .vu-meter-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .vu-meter-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffeb3b, #f44336);
+            border-radius: 4px;
+            transition: width 0.1s ease;
+        }
+
+        /* Monitoring */
+        .monitoring {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .monitoring-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: rgba(76, 175, 80, 0.5);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active::after {
+            left: 27px;
+        }
+
+        /* Master Buttons */
+        .master-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .master-btn {
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .master-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .master-btn.active {
+            background: rgba(240, 98, 146, 0.3);
+            color: #f06292;
+        }
+
+        /* Presets */
+        .presets-card {
+            padding: 20px;
+        }
+
+        .presets-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .preset-btn {
+            padding: 20px 15px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .preset-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .preset-btn.active {
+            background: rgba(138, 43, 226, 0.3);
+            border: 1px solid rgba(138, 43, 226, 0.5);
+        }
+
+        .preset-icon {
+            font-size: 24px;
+        }
+
+        .preset-name {
+            font-size: 12px;
+        }
+
+        /* Waveform Visualization */
+        .waveform-container {
+            height: 60px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            margin: 10px 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .waveform-canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Animation for active elements */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .recording .channel-active {
+            animation: pulse 1s infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .right-panel {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .channels-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .right-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+        }
+
+        /* File Input Styling */
+        .file-input-container {
+            margin-bottom: 15px;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            transition: all 0.3s ease;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+        }
+
+        .file-input-label:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-name {
+            font-size: 11px;
+            color: #4fc3f7;
+            margin-top: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Play Controls */
+        .play-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .play-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #9c27b0, #f06292);
+            color: white;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 20px rgba(156, 39, 176, 0.4);
+        }
+
+        .play-btn.stop {
+            background: linear-gradient(135deg, #f44336, #ff5722);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #9c27b0, #f06292);
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-top: 5px;
+        }
+
+        /* Effects Panel Styles */
+        .effects-section {
+            margin-bottom: 20px;
+        }
+
+        .effects-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .effect-card {
+            background: rgba(20, 20, 40, 0.8);
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .effect-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .effect-title {
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .effect-toggle {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 11px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .effect-toggle.active {
+            background: rgba(156, 39, 176, 0.6);
+        }
+
+        .effect-toggle::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .effect-toggle.active::after {
+            left: 21px;
+        }
+
+        .effect-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .effect-control {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .effect-control-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .effect-control-label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .effect-control-value {
+            font-size: 11px;
+            color: #4fc3f7;
+        }
+
+        .effect-slider {
+            width: 100%;
+            height: 4px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            cursor: pointer;
+        }
+
+        .effect-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: #9c27b0;
+            border-radius: 50%;
+            box-shadow: 0 2px 6px rgba(156, 39, 176, 0.5);
+        }
+
+        .effect-slider::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            background: #9c27b0;
+            border-radius: 50%;
+            border: none;
+            box-shadow: 0 2px 6px rgba(156, 39, 176, 0.5);
+        }
+
+        /* Effect presets dropdown */
+        .effect-preset-select {
+            width: 100%;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='white' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+        }
+
+        .effect-preset-select:focus {
+            outline: none;
+            border-color: rgba(156, 39, 176, 0.5);
+        }
+
+        /* Channel effect indicator */
+        .channel-effects-btn {
+            grid-column: span 2;
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(156, 39, 176, 0.2);
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .channel-effects-btn:hover {
+            background: rgba(156, 39, 176, 0.4);
+        }
+
+        .channel-effects-btn.has-effects {
+            background: rgba(156, 39, 176, 0.5);
+            color: white;
+        }
+
+        /* EQ Visualizer */
+        .eq-visualizer {
+            height: 60px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .eq-bar {
+            width: 8px;
+            background: linear-gradient(to top, #4caf50, #ffeb3b, #f44336);
+            border-radius: 4px;
+            transition: height 0.1s ease;
+        }
+
+        /* Collapsible effects */
+        .effects-collapse-btn {
+            width: 100%;
+            padding: 12px;
+            background: rgba(156, 39, 176, 0.2);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .effects-collapse-btn:hover {
+            background: rgba(156, 39, 176, 0.4);
+        }
+
+        .effects-collapse-btn .arrow {
+            transition: transform 0.3s ease;
+        }
+
+        .effects-collapse-btn.collapsed .arrow {
+            transform: rotate(-90deg);
+        }
+
+        .effects-content {
+            max-height: 1000px;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .effects-content.collapsed {
+            max-height: 0;
+        }
+
+        /* Knob style controls */
+        .knob-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .knob {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2a2a4a, #1a1a3a);
+            border: 2px solid rgba(156, 39, 176, 0.5);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .knob::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            height: 12px;
+            background: #f06292;
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 1px;
+        }
+
+        .knob-label {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Filter type buttons */
+        .filter-type-btns {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .filter-type-btn {
+            flex: 1;
+            padding: 6px;
+            border: none;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-type-btn.active {
+            background: rgba(156, 39, 176, 0.5);
+            color: white;
+        }
+
+        .filter-type-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-item">
+            <span class="nav-icon">🎵</span>
+            Studio
+        </div>
+        <div class="nav-item">
+            <span class="nav-icon">✨</span>
+            Effets
+        </div>
+        <div class="nav-item">
+            <span class="nav-icon">🎼</span>
+            Fonds Sonores
+        </div>
+        <div class="nav-item active">
+            <span class="nav-icon">🎛️</span>
+            Mixage
+        </div>
+        <div class="nav-item">
+            <span class="nav-icon">🎤</span>
+            Voix
+        </div>
+        <div class="nav-item">
+            <span class="nav-icon">📁</span>
+            Projets
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Left Panel -->
+        <div class="left-panel">
+            <!-- Title -->
+            <h1 class="card-title" style="margin-bottom: 20px; font-size: 24px;">
+                🎚️ Table de Mixage Professionnelle
+            </h1>
+
+            <!-- Timeline -->
+            <div class="card timeline-card">
+                <div class="timeline-header">
+                    <div class="card-title" style="margin-bottom: 0;">
+                        🎬 Timeline
+                    </div>
+                    <div class="timeline-time">
+                        <span id="currentTime">00:00</span> / <span id="totalTime">00:00</span>
+                    </div>
+                </div>
+
+                <div class="timeline-track">
+                    <div class="track-indicator blue"></div>
+                    <span class="track-name">Voix principale</span>
+                </div>
+                <div class="timeline-track">
+                    <div class="track-indicator pink"></div>
+                    <span class="track-name">Fond sonore</span>
+                </div>
+                <div class="timeline-track">
+                    <div class="track-indicator blue"></div>
+                    <span class="track-name">Musique</span>
+                </div>
+
+                <!-- Play Controls -->
+                <div class="play-controls">
+                    <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+                    <button class="play-btn stop" id="stopBtn" onclick="stopPlayback()">⏹</button>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="progress-container">
+                    <div class="progress-bar" onclick="seekAudio(event)">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="time-display">
+                        <span id="elapsedTime">00:00</span>
+                        <span id="remainingTime">00:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Channel Strips -->
+            <div class="channels-grid">
+                <!-- Voix Principale -->
+                <div class="channel-strip" id="channel-voice">
+                    <div class="channel-header">
+                        <span class="channel-name">Voix principale</span>
+                        <div class="channel-active"></div>
+                    </div>
+
+                    <div class="file-input-container">
+                        <label class="file-input-label" for="voiceFile">
+                            📂 Charger un fichier audio
+                            <div class="file-name" id="voiceFileName"></div>
+                        </label>
+                        <input type="file" class="file-input" id="voiceFile" accept="audio/*" onchange="loadAudioFile(this, 'voice')">
+                    </div>
+
+                    <div class="channel-control">
+                        <div class="control-label">Volume: <span id="voiceVolumeValue">80%</span></div>
+                        <input type="range" min="0" max="100" value="80" id="voiceVolume" oninput="updateVolume('voice', this.value)">
+                    </div>
+
+                    <div class="channel-control">
+                        <div class="control-label">Pan: <span id="voicePanValue">C 0</span></div>
+                        <input type="range" min="-100" max="100" value="0" id="voicePan" oninput="updatePan('voice', this.value)">
+                    </div>
+
+                    <div class="channel-buttons">
+                        <button class="channel-btn solo" onclick="toggleSolo('voice')">S</button>
+                        <button class="channel-btn mute" onclick="toggleMute('voice')">M</button>
+                    </div>
+                </div>
+
+                <!-- Fond Sonore -->
+                <div class="channel-strip" id="channel-background">
+                    <div class="channel-header">
+                        <span class="channel-name">Fond sonore</span>
+                        <div class="channel-active"></div>
+                    </div>
+
+                    <div class="file-input-container">
+                        <label class="file-input-label" for="backgroundFile">
+                            📂 Charger un fichier audio
+                            <div class="file-name" id="backgroundFileName"></div>
+                        </label>
+                        <input type="file" class="file-input" id="backgroundFile" accept="audio/*" onchange="loadAudioFile(this, 'background')">
+                    </div>
+
+                    <div class="channel-control">
+                        <div class="control-label">Volume: <span id="backgroundVolumeValue">30%</span></div>
+                        <input type="range" min="0" max="100" value="30" id="backgroundVolume" oninput="updateVolume('background', this.value)">
+                    </div>
+
+                    <div class="channel-control">
+                        <div class="control-label">Pan: <span id="backgroundPanValue">C 0</span></div>
+                        <input type="range" min="-100" max="100" value="0" id="backgroundPan" oninput="updatePan('background', this.value)">
+                    </div>
+
+                    <div class="channel-buttons">
+                        <button class="channel-btn solo" onclick="toggleSolo('background')">S</button>
+                        <button class="channel-btn mute" onclick="toggleMute('background')">M</button>
+                    </div>
+                </div>
+
+                <!-- Musique -->
+                <div class="channel-strip" id="channel-music">
+                    <div class="channel-header">
+                        <span class="channel-name">Musique</span>
+                        <div class="channel-active blue"></div>
+                    </div>
+
+                    <div class="file-input-container">
+                        <label class="file-input-label" for="musicFile">
+                            📂 Charger un fichier audio
+                            <div class="file-name" id="musicFileName"></div>
+                        </label>
+                        <input type="file" class="file-input" id="musicFile" accept="audio/*" onchange="loadAudioFile(this, 'music')">
+                    </div>
+
+                    <div class="channel-control">
+                        <div class="control-label">Volume: <span id="musicVolumeValue">20%</span></div>
+                        <input type="range" min="0" max="100" value="20" id="musicVolume" oninput="updateVolume('music', this.value)">
+                    </div>
+
+                    <div class="channel-control">
+                        <div class="control-label">Pan: <span id="musicPanValue">C 0</span></div>
+                        <input type="range" min="-100" max="100" value="0" id="musicPan" oninput="updatePan('music', this.value)">
+                    </div>
+
+                    <div class="channel-buttons">
+                        <button class="channel-btn solo" onclick="toggleSolo('music')">S</button>
+                        <button class="channel-btn mute" onclick="toggleMute('music')">M</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Effects Section -->
+            <div class="card effects-section">
+                <button class="effects-collapse-btn" onclick="toggleEffectsPanel()">
+                    <span>✨ Effets Spéciaux</span>
+                    <span class="arrow">▼</span>
+                </button>
+
+                <div class="effects-content" id="effectsContent">
+                    <div class="effects-panel">
+                        <!-- Reverb -->
+                        <div class="effect-card">
+                            <div class="effect-header">
+                                <span class="effect-title">🏛️ Réverbération</span>
+                                <div class="effect-toggle" id="reverbToggle" onclick="toggleEffect('reverb')"></div>
+                            </div>
+                            <div class="effect-controls">
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Mix</span>
+                                        <span class="effect-control-value" id="reverbMixValue">30%</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="0" max="100" value="30" id="reverbMix" oninput="updateEffect('reverb', 'mix', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Decay</span>
+                                        <span class="effect-control-value" id="reverbDecayValue">2.0s</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="1" max="100" value="20" id="reverbDecay" oninput="updateEffect('reverb', 'decay', this.value)">
+                                </div>
+                                <select class="effect-preset-select" onchange="applyReverbPreset(this.value)">
+                                    <option value="">Préréglages...</option>
+                                    <option value="room">Petite pièce</option>
+                                    <option value="hall">Grande salle</option>
+                                    <option value="cathedral">Cathédrale</option>
+                                    <option value="plate">Plate</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Delay/Echo -->
+                        <div class="effect-card">
+                            <div class="effect-header">
+                                <span class="effect-title">🔁 Écho / Delay</span>
+                                <div class="effect-toggle" id="delayToggle" onclick="toggleEffect('delay')"></div>
+                            </div>
+                            <div class="effect-controls">
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Temps</span>
+                                        <span class="effect-control-value" id="delayTimeValue">300ms</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="50" max="1000" value="300" id="delayTime" oninput="updateEffect('delay', 'time', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Feedback</span>
+                                        <span class="effect-control-value" id="delayFeedbackValue">40%</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="0" max="90" value="40" id="delayFeedback" oninput="updateEffect('delay', 'feedback', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Mix</span>
+                                        <span class="effect-control-value" id="delayMixValue">25%</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="0" max="100" value="25" id="delayMixSlider" oninput="updateEffect('delay', 'mix', this.value)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- EQ -->
+                        <div class="effect-card">
+                            <div class="effect-header">
+                                <span class="effect-title">🎚️ Égaliseur</span>
+                                <div class="effect-toggle active" id="eqToggle" onclick="toggleEffect('eq')"></div>
+                            </div>
+                            <div class="effect-controls">
+                                <div class="eq-visualizer" id="eqVisualizer">
+                                    <div class="eq-bar" style="height: 50%;"></div>
+                                    <div class="eq-bar" style="height: 60%;"></div>
+                                    <div class="eq-bar" style="height: 70%;"></div>
+                                    <div class="eq-bar" style="height: 65%;"></div>
+                                    <div class="eq-bar" style="height: 55%;"></div>
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Basses (100Hz)</span>
+                                        <span class="effect-control-value" id="eqBassValue">0 dB</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="-12" max="12" value="0" id="eqBass" oninput="updateEffect('eq', 'bass', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Médiums (1kHz)</span>
+                                        <span class="effect-control-value" id="eqMidValue">0 dB</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="-12" max="12" value="0" id="eqMid" oninput="updateEffect('eq', 'mid', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Aigus (10kHz)</span>
+                                        <span class="effect-control-value" id="eqTrebleValue">0 dB</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="-12" max="12" value="0" id="eqTreble" oninput="updateEffect('eq', 'treble', this.value)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Compressor -->
+                        <div class="effect-card">
+                            <div class="effect-header">
+                                <span class="effect-title">🔧 Compresseur</span>
+                                <div class="effect-toggle" id="compressorToggle" onclick="toggleEffect('compressor')"></div>
+                            </div>
+                            <div class="effect-controls">
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Seuil</span>
+                                        <span class="effect-control-value" id="compThresholdValue">-24 dB</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="-60" max="0" value="-24" id="compThreshold" oninput="updateEffect('compressor', 'threshold', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Ratio</span>
+                                        <span class="effect-control-value" id="compRatioValue">4:1</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="1" max="20" value="4" id="compRatio" oninput="updateEffect('compressor', 'ratio', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Attack</span>
+                                        <span class="effect-control-value" id="compAttackValue">10ms</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="0" max="100" value="10" id="compAttack" oninput="updateEffect('compressor', 'attack', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Release</span>
+                                        <span class="effect-control-value" id="compReleaseValue">250ms</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="50" max="1000" value="250" id="compRelease" oninput="updateEffect('compressor', 'release', this.value)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Distortion -->
+                        <div class="effect-card">
+                            <div class="effect-header">
+                                <span class="effect-title">🔥 Distorsion</span>
+                                <div class="effect-toggle" id="distortionToggle" onclick="toggleEffect('distortion')"></div>
+                            </div>
+                            <div class="effect-controls">
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Intensité</span>
+                                        <span class="effect-control-value" id="distAmountValue">20%</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="0" max="100" value="20" id="distAmount" oninput="updateEffect('distortion', 'amount', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Tone</span>
+                                        <span class="effect-control-value" id="distToneValue">50%</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="0" max="100" value="50" id="distTone" oninput="updateEffect('distortion', 'tone', this.value)">
+                                </div>
+                                <select class="effect-preset-select" onchange="applyDistortionPreset(this.value)">
+                                    <option value="">Type...</option>
+                                    <option value="soft">Soft clip</option>
+                                    <option value="hard">Hard clip</option>
+                                    <option value="fuzz">Fuzz</option>
+                                    <option value="bitcrush">Bitcrusher</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Filter -->
+                        <div class="effect-card">
+                            <div class="effect-header">
+                                <span class="effect-title">🎛️ Filtre</span>
+                                <div class="effect-toggle" id="filterToggle" onclick="toggleEffect('filter')"></div>
+                            </div>
+                            <div class="effect-controls">
+                                <div class="filter-type-btns">
+                                    <button class="filter-type-btn active" onclick="setFilterType('lowpass')">Low-pass</button>
+                                    <button class="filter-type-btn" onclick="setFilterType('highpass')">High-pass</button>
+                                    <button class="filter-type-btn" onclick="setFilterType('bandpass')">Band-pass</button>
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Fréquence</span>
+                                        <span class="effect-control-value" id="filterFreqValue">1000 Hz</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="20" max="20000" value="1000" id="filterFreq" oninput="updateEffect('filter', 'frequency', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Résonance (Q)</span>
+                                        <span class="effect-control-value" id="filterQValue">1.0</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="1" max="200" value="10" id="filterQ" oninput="updateEffect('filter', 'q', this.value)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pitch Shifter -->
+                        <div class="effect-card">
+                            <div class="effect-header">
+                                <span class="effect-title">🎵 Pitch Shifter</span>
+                                <div class="effect-toggle" id="pitchToggle" onclick="toggleEffect('pitch')"></div>
+                            </div>
+                            <div class="effect-controls">
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Demi-tons</span>
+                                        <span class="effect-control-value" id="pitchSemitonesValue">0</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="-12" max="12" value="0" id="pitchSemitones" oninput="updateEffect('pitch', 'semitones', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Cents</span>
+                                        <span class="effect-control-value" id="pitchCentsValue">0</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="-100" max="100" value="0" id="pitchCents" oninput="updateEffect('pitch', 'cents', this.value)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chorus -->
+                        <div class="effect-card">
+                            <div class="effect-header">
+                                <span class="effect-title">🌊 Chorus</span>
+                                <div class="effect-toggle" id="chorusToggle" onclick="toggleEffect('chorus')"></div>
+                            </div>
+                            <div class="effect-controls">
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Rate</span>
+                                        <span class="effect-control-value" id="chorusRateValue">1.5 Hz</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="1" max="100" value="15" id="chorusRate" oninput="updateEffect('chorus', 'rate', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Depth</span>
+                                        <span class="effect-control-value" id="chorusDepthValue">50%</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="0" max="100" value="50" id="chorusDepth" oninput="updateEffect('chorus', 'depth', this.value)">
+                                </div>
+                                <div class="effect-control">
+                                    <div class="effect-control-header">
+                                        <span class="effect-control-label">Mix</span>
+                                        <span class="effect-control-value" id="chorusMixValue">50%</span>
+                                    </div>
+                                    <input type="range" class="effect-slider" min="0" max="100" value="50" id="chorusMix" oninput="updateEffect('chorus', 'mix', this.value)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Master Output -->
+            <div class="card master-output">
+                <div class="master-header">
+                    <span class="master-icon">🔊</span>
+                    <span style="font-weight: 600;">Master Output</span>
+                </div>
+
+                <div class="channel-control">
+                    <div class="control-label">Volume: <span id="masterVolumeValue">75%</span></div>
+                    <input type="range" min="0" max="100" value="75" id="masterVolume" oninput="updateMasterVolume(this.value)">
+                </div>
+
+                <button class="export-btn" onclick="exportMix()">
+                    💾 Exporter le mix
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="right-panel">
+            <!-- Master Control -->
+            <div class="card master-control">
+                <div class="card-title">
+                    🎛️ Contrôle Master
+                </div>
+
+                <div class="global-volume">
+                    <div class="global-volume-header">
+                        <span>Volume Global</span>
+                        <span class="volume-value" id="globalVolumeValue">31%</span>
+                    </div>
+                    <input type="range" min="0" max="100" value="31" id="globalVolume" oninput="updateGlobalVolume(this.value)">
+                </div>
+
+                <div class="vu-meter">
+                    <div class="vu-meter-header">
+                        <span class="vu-meter-label">VU-Mètre</span>
+                        <span class="vu-meter-value" id="vuMeterValue">-6 dB</span>
+                    </div>
+                    <div class="vu-meter-bar">
+                        <div class="vu-meter-fill" id="vuMeterFill" style="width: 60%;"></div>
+                    </div>
+                </div>
+
+                <div class="monitoring">
+                    <div class="monitoring-label">
+                        🎧 Monitoring
+                    </div>
+                    <div class="toggle-switch active" id="monitoringToggle" onclick="toggleMonitoring()"></div>
+                </div>
+
+                <div class="master-buttons">
+                    <button class="master-btn" id="masterMuteBtn" onclick="toggleMasterMute()">
+                        🔇 Mute
+                    </button>
+                    <button class="master-btn" id="masterSoloBtn" onclick="toggleMasterSolo()">
+                        🎧 Solo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Presets -->
+            <div class="card presets-card">
+                <div class="card-title">
+                    ⚡ Préréglages Rapides
+                </div>
+
+                <div class="presets-grid">
+                    <button class="preset-btn" onclick="applyPreset('natural')">
+                        <span class="preset-icon">🤖</span>
+                        <span class="preset-name">Voix Naturelle</span>
+                    </button>
+                    <button class="preset-btn" onclick="applyPreset('fast')">
+                        <span class="preset-icon">⚡</span>
+                        <span class="preset-name">Rapide</span>
+                    </button>
+                    <button class="preset-btn" onclick="applyPreset('bass')">
+                        <span class="preset-icon">🔊</span>
+                        <span class="preset-name">Grave</span>
+                    </button>
+                    <button class="preset-btn" onclick="applyPreset('treble')">
+                        <span class="preset-icon">🔔</span>
+                        <span class="preset-name">Aigu</span>
+                    </button>
+                    <button class="preset-btn" onclick="applyPreset('robot')">
+                        <span class="preset-icon">🤖</span>
+                        <span class="preset-name">Robot</span>
+                    </button>
+                    <button class="preset-btn" onclick="applyPreset('soft')">
+                        <span class="preset-icon">🌊</span>
+                        <span class="preset-name">Doux</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Audio Context and Nodes
+        let audioContext;
+        let masterGain;
+        let analyser;
+        let isPlaying = false;
+        let animationId;
+
+        // Channel state
+        const channels = {
+            voice: {
+                volume: 0.8,
+                pan: 0,
+                mute: false,
+                solo: false,
+                source: null,
+                gainNode: null,
+                panNode: null,
+                buffer: null
+            },
+            background: {
+                volume: 0.3,
+                pan: 0,
+                mute: false,
+                solo: false,
+                source: null,
+                gainNode: null,
+                panNode: null,
+                buffer: null
+            },
+            music: {
+                volume: 0.2,
+                pan: 0,
+                mute: false,
+                solo: false,
+                source: null,
+                gainNode: null,
+                panNode: null,
+                buffer: null
+            }
+        };
+
+        let masterMute = false;
+        let monitoring = true;
+        let globalVolume = 0.31;
+        let masterVolumeValue = 0.75;
+
+        // Effects state
+        const effects = {
+            reverb: {
+                enabled: false,
+                mix: 0.3,
+                decay: 2.0,
+                node: null,
+                dryGain: null,
+                wetGain: null
+            },
+            delay: {
+                enabled: false,
+                time: 0.3,
+                feedback: 0.4,
+                mix: 0.25,
+                node: null,
+                feedbackNode: null,
+                dryGain: null,
+                wetGain: null
+            },
+            eq: {
+                enabled: true,
+                bass: 0,
+                mid: 0,
+                treble: 0,
+                bassNode: null,
+                midNode: null,
+                trebleNode: null
+            },
+            compressor: {
+                enabled: false,
+                threshold: -24,
+                ratio: 4,
+                attack: 0.01,
+                release: 0.25,
+                node: null
+            },
+            distortion: {
+                enabled: false,
+                amount: 20,
+                tone: 50,
+                node: null,
+                toneNode: null
+            },
+            filter: {
+                enabled: false,
+                type: 'lowpass',
+                frequency: 1000,
+                q: 1,
+                node: null
+            },
+            pitch: {
+                enabled: false,
+                semitones: 0,
+                cents: 0
+            },
+            chorus: {
+                enabled: false,
+                rate: 1.5,
+                depth: 0.5,
+                mix: 0.5,
+                lfoNode: null,
+                delayNode: null,
+                dryGain: null,
+                wetGain: null
+            }
+        };
+
+        // Initialize Audio Context
+        function initAudioContext() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+                // Create master gain
+                masterGain = audioContext.createGain();
+                masterGain.gain.value = masterVolumeValue * globalVolume;
+
+                // Create analyser for VU meter
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 256;
+
+                masterGain.connect(analyser);
+                analyser.connect(audioContext.destination);
+
+                // Initialize channel nodes
+                for (let channel in channels) {
+                    channels[channel].gainNode = audioContext.createGain();
+                    channels[channel].panNode = audioContext.createStereoPanner();
+
+                    channels[channel].gainNode.connect(channels[channel].panNode);
+                    channels[channel].panNode.connect(masterGain);
+
+                    channels[channel].gainNode.gain.value = channels[channel].volume;
+                }
+
+                // Start VU meter animation
+                updateVUMeter();
+
+                // Initialize effects
+                initEffects();
+            }
+        }
+
+        // Load audio file
+        function loadAudioFile(input, channelName) {
+            const file = input.files[0];
+            if (!file) return;
+
+            initAudioContext();
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                audioContext.decodeAudioData(e.target.result, function(buffer) {
+                    channels[channelName].buffer = buffer;
+
+                    // Update file name display
+                    document.getElementById(`${channelName}FileName`).textContent = file.name;
+
+                    // Update total time
+                    updateTotalTime();
+                });
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // Update total time display
+        function updateTotalTime() {
+            let maxDuration = 0;
+            for (let channel in channels) {
+                if (channels[channel].buffer) {
+                    maxDuration = Math.max(maxDuration, channels[channel].buffer.duration);
+                }
+            }
+
+            const minutes = Math.floor(maxDuration / 60);
+            const seconds = Math.floor(maxDuration % 60);
+            document.getElementById('totalTime').textContent =
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Toggle play/pause
+        function togglePlay() {
+            initAudioContext();
+
+            if (isPlaying) {
+                stopPlayback();
+            } else {
+                startPlayback();
+            }
+        }
+
+        // Start playback
+        function startPlayback() {
+            let hasAudio = false;
+
+            for (let channel in channels) {
+                if (channels[channel].buffer) {
+                    hasAudio = true;
+
+                    // Stop existing source
+                    if (channels[channel].source) {
+                        channels[channel].source.stop();
+                    }
+
+                    // Create new source
+                    channels[channel].source = audioContext.createBufferSource();
+                    channels[channel].source.buffer = channels[channel].buffer;
+                    channels[channel].source.connect(channels[channel].gainNode);
+                    channels[channel].source.start(0);
+                }
+            }
+
+            if (hasAudio) {
+                isPlaying = true;
+                document.getElementById('playBtn').textContent = '⏸';
+                updateChannelGains();
+            }
+        }
+
+        // Stop playback
+        function stopPlayback() {
+            for (let channel in channels) {
+                if (channels[channel].source) {
+                    channels[channel].source.stop();
+                    channels[channel].source = null;
+                }
+            }
+            isPlaying = false;
+            document.getElementById('playBtn').textContent = '▶';
+        }
+
+        // Update volume
+        function updateVolume(channel, value) {
+            channels[channel].volume = value / 100;
+            document.getElementById(`${channel}VolumeValue`).textContent = `${value}%`;
+
+            if (channels[channel].gainNode) {
+                updateChannelGains();
+            }
+        }
+
+        // Update pan
+        function updatePan(channel, value) {
+            channels[channel].pan = value / 100;
+            const panText = value == 0 ? 'C 0' : (value < 0 ? `L ${Math.abs(value)}` : `R ${value}`);
+            document.getElementById(`${channel}PanValue`).textContent = panText;
+
+            if (channels[channel].panNode) {
+                channels[channel].panNode.pan.value = channels[channel].pan;
+            }
+        }
+
+        // Toggle solo
+        function toggleSolo(channel) {
+            channels[channel].solo = !channels[channel].solo;
+            const btn = document.querySelector(`#channel-${channel} .solo`);
+            btn.classList.toggle('active');
+            updateChannelGains();
+        }
+
+        // Toggle mute
+        function toggleMute(channel) {
+            channels[channel].mute = !channels[channel].mute;
+            const btn = document.querySelector(`#channel-${channel} .mute`);
+            btn.classList.toggle('active');
+            updateChannelGains();
+        }
+
+        // Update channel gains based on solo/mute state
+        function updateChannelGains() {
+            const anySolo = Object.values(channels).some(ch => ch.solo);
+
+            for (let channel in channels) {
+                if (!channels[channel].gainNode) continue;
+
+                let gain = channels[channel].volume;
+
+                // Apply mute
+                if (channels[channel].mute) {
+                    gain = 0;
+                }
+
+                // Apply solo logic
+                if (anySolo && !channels[channel].solo) {
+                    gain = 0;
+                }
+
+                channels[channel].gainNode.gain.value = gain;
+            }
+        }
+
+        // Update master volume
+        function updateMasterVolume(value) {
+            masterVolumeValue = value / 100;
+            document.getElementById('masterVolumeValue').textContent = `${value}%`;
+
+            if (masterGain) {
+                masterGain.gain.value = masterMute ? 0 : masterVolumeValue * globalVolume;
+            }
+        }
+
+        // Update global volume
+        function updateGlobalVolume(value) {
+            globalVolume = value / 100;
+            document.getElementById('globalVolumeValue').textContent = `${value}%`;
+
+            if (masterGain) {
+                masterGain.gain.value = masterMute ? 0 : masterVolumeValue * globalVolume;
+            }
+        }
+
+        // Toggle master mute
+        function toggleMasterMute() {
+            masterMute = !masterMute;
+            document.getElementById('masterMuteBtn').classList.toggle('active');
+
+            if (masterGain) {
+                masterGain.gain.value = masterMute ? 0 : masterVolumeValue * globalVolume;
+            }
+        }
+
+        // Toggle master solo
+        function toggleMasterSolo() {
+            document.getElementById('masterSoloBtn').classList.toggle('active');
+        }
+
+        // Toggle monitoring
+        function toggleMonitoring() {
+            monitoring = !monitoring;
+            document.getElementById('monitoringToggle').classList.toggle('active');
+        }
+
+        // Update VU meter
+        function updateVUMeter() {
+            if (analyser) {
+                const dataArray = new Uint8Array(analyser.frequencyBinCount);
+                analyser.getByteFrequencyData(dataArray);
+
+                // Calculate average volume
+                const average = dataArray.reduce((a, b) => a + b) / dataArray.length;
+                const percentage = (average / 255) * 100;
+
+                // Update VU meter display
+                document.getElementById('vuMeterFill').style.width = `${percentage}%`;
+
+                // Calculate dB value
+                const db = average > 0 ? 20 * Math.log10(average / 255) : -60;
+                document.getElementById('vuMeterValue').textContent = `${db.toFixed(0)} dB`;
+            }
+
+            animationId = requestAnimationFrame(updateVUMeter);
+        }
+
+        // Seek audio (placeholder)
+        function seekAudio(event) {
+            const progressBar = event.currentTarget;
+            const rect = progressBar.getBoundingClientRect();
+            const percentage = (event.clientX - rect.left) / rect.width;
+            document.getElementById('progressFill').style.width = `${percentage * 100}%`;
+        }
+
+        // Apply preset
+        function applyPreset(presetName) {
+            // Remove active class from all presets
+            document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+
+            // Add active class to selected preset
+            event.currentTarget.classList.add('active');
+
+            const presets = {
+                natural: { voice: 80, background: 20, music: 15 },
+                fast: { voice: 90, background: 10, music: 10 },
+                bass: { voice: 70, background: 40, music: 50 },
+                treble: { voice: 85, background: 25, music: 20 },
+                robot: { voice: 100, background: 5, music: 5 },
+                soft: { voice: 60, background: 30, music: 40 }
+            };
+
+            const preset = presets[presetName];
+            if (preset) {
+                // Update voice
+                document.getElementById('voiceVolume').value = preset.voice;
+                updateVolume('voice', preset.voice);
+
+                // Update background
+                document.getElementById('backgroundVolume').value = preset.background;
+                updateVolume('background', preset.background);
+
+                // Update music
+                document.getElementById('musicVolume').value = preset.music;
+                updateVolume('music', preset.music);
+            }
+        }
+
+        // Export mix
+        function exportMix() {
+            if (!audioContext) {
+                alert('Veuillez d\'abord charger des fichiers audio.');
+                return;
+            }
+
+            let hasAudio = false;
+            for (let channel in channels) {
+                if (channels[channel].buffer) {
+                    hasAudio = true;
+                    break;
+                }
+            }
+
+            if (!hasAudio) {
+                alert('Veuillez charger au moins un fichier audio avant d\'exporter.');
+                return;
+            }
+
+            // Create offline context for rendering
+            let maxDuration = 0;
+            for (let channel in channels) {
+                if (channels[channel].buffer) {
+                    maxDuration = Math.max(maxDuration, channels[channel].buffer.duration);
+                }
+            }
+
+            const offlineContext = new OfflineAudioContext(2, maxDuration * 44100, 44100);
+            const offlineMasterGain = offlineContext.createGain();
+            offlineMasterGain.gain.value = masterVolumeValue * globalVolume;
+            offlineMasterGain.connect(offlineContext.destination);
+
+            // Process each channel
+            for (let channel in channels) {
+                if (channels[channel].buffer) {
+                    const source = offlineContext.createBufferSource();
+                    source.buffer = channels[channel].buffer;
+
+                    const gainNode = offlineContext.createGain();
+                    const panNode = offlineContext.createStereoPanner();
+
+                    // Apply channel settings
+                    gainNode.gain.value = channels[channel].mute ? 0 : channels[channel].volume;
+                    panNode.pan.value = channels[channel].pan;
+
+                    source.connect(gainNode);
+                    gainNode.connect(panNode);
+                    panNode.connect(offlineMasterGain);
+
+                    source.start(0);
+                }
+            }
+
+            // Render and download
+            offlineContext.startRendering().then(function(renderedBuffer) {
+                const wav = bufferToWave(renderedBuffer);
+                const blob = new Blob([wav], { type: 'audio/wav' });
+                const url = URL.createObjectURL(blob);
+
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'mix_export.wav';
+                a.click();
+
+                URL.revokeObjectURL(url);
+            });
+        }
+
+        // Convert AudioBuffer to WAV format
+        function bufferToWave(buffer) {
+            const numOfChan = buffer.numberOfChannels;
+            const length = buffer.length * numOfChan * 2 + 44;
+            const bufferArray = new ArrayBuffer(length);
+            const view = new DataView(bufferArray);
+            const channels = [];
+            let sample;
+            let offset = 0;
+            let pos = 0;
+
+            // Write WAV header
+            setUint32(0x46464952); // "RIFF"
+            setUint32(length - 8); // file length - 8
+            setUint32(0x45564157); // "WAVE"
+
+            setUint32(0x20746d66); // "fmt " chunk
+            setUint32(16); // length = 16
+            setUint16(1); // PCM (uncompressed)
+            setUint16(numOfChan);
+            setUint32(buffer.sampleRate);
+            setUint32(buffer.sampleRate * 2 * numOfChan); // avg. bytes/sec
+            setUint16(numOfChan * 2); // block-align
+            setUint16(16); // 16-bit
+
+            setUint32(0x61746164); // "data" chunk
+            setUint32(length - pos - 4); // chunk length
+
+            // Write interleaved data
+            for (let i = 0; i < buffer.numberOfChannels; i++) {
+                channels.push(buffer.getChannelData(i));
+            }
+
+            while (pos < length) {
+                for (let i = 0; i < numOfChan; i++) {
+                    sample = Math.max(-1, Math.min(1, channels[i][offset]));
+                    sample = (0.5 + sample < 0 ? sample * 32768 : sample * 32767) | 0;
+                    view.setInt16(pos, sample, true);
+                    pos += 2;
+                }
+                offset++;
+            }
+
+            function setUint16(data) {
+                view.setUint16(pos, data, true);
+                pos += 2;
+            }
+
+            function setUint32(data) {
+                view.setUint32(pos, data, true);
+                pos += 4;
+            }
+
+            return bufferArray;
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set initial slider backgrounds
+            updateSliderBackgrounds();
+        });
+
+        function updateSliderBackgrounds() {
+            // This would update slider track colors based on values
+            // For now, CSS handles this with pseudo-elements
+        }
+
+        // Initialize effects nodes
+        function initEffects() {
+            if (!audioContext) return;
+
+            // Create EQ nodes
+            effects.eq.bassNode = audioContext.createBiquadFilter();
+            effects.eq.bassNode.type = 'lowshelf';
+            effects.eq.bassNode.frequency.value = 100;
+            effects.eq.bassNode.gain.value = effects.eq.bass;
+
+            effects.eq.midNode = audioContext.createBiquadFilter();
+            effects.eq.midNode.type = 'peaking';
+            effects.eq.midNode.frequency.value = 1000;
+            effects.eq.midNode.Q.value = 1;
+            effects.eq.midNode.gain.value = effects.eq.mid;
+
+            effects.eq.trebleNode = audioContext.createBiquadFilter();
+            effects.eq.trebleNode.type = 'highshelf';
+            effects.eq.trebleNode.frequency.value = 10000;
+            effects.eq.trebleNode.gain.value = effects.eq.treble;
+
+            // Create Compressor node
+            effects.compressor.node = audioContext.createDynamicsCompressor();
+            effects.compressor.node.threshold.value = effects.compressor.threshold;
+            effects.compressor.node.ratio.value = effects.compressor.ratio;
+            effects.compressor.node.attack.value = effects.compressor.attack;
+            effects.compressor.node.release.value = effects.compressor.release;
+
+            // Create Filter node
+            effects.filter.node = audioContext.createBiquadFilter();
+            effects.filter.node.type = effects.filter.type;
+            effects.filter.node.frequency.value = effects.filter.frequency;
+            effects.filter.node.Q.value = effects.filter.q;
+
+            // Create Distortion node
+            effects.distortion.node = audioContext.createWaveShaper();
+            effects.distortion.node.curve = createDistortionCurve(effects.distortion.amount);
+            effects.distortion.node.oversample = '4x';
+
+            effects.distortion.toneNode = audioContext.createBiquadFilter();
+            effects.distortion.toneNode.type = 'lowpass';
+            effects.distortion.toneNode.frequency.value = 2000 + (effects.distortion.tone / 100) * 18000;
+
+            // Create Delay nodes
+            effects.delay.node = audioContext.createDelay(5);
+            effects.delay.node.delayTime.value = effects.delay.time;
+
+            effects.delay.feedbackNode = audioContext.createGain();
+            effects.delay.feedbackNode.gain.value = effects.delay.feedback;
+
+            effects.delay.dryGain = audioContext.createGain();
+            effects.delay.dryGain.gain.value = 1 - effects.delay.mix;
+
+            effects.delay.wetGain = audioContext.createGain();
+            effects.delay.wetGain.gain.value = effects.delay.mix;
+
+            // Connect delay feedback loop
+            effects.delay.node.connect(effects.delay.feedbackNode);
+            effects.delay.feedbackNode.connect(effects.delay.node);
+
+            // Create Reverb (convolver)
+            effects.reverb.node = audioContext.createConvolver();
+            createReverbImpulse(effects.reverb.decay);
+
+            effects.reverb.dryGain = audioContext.createGain();
+            effects.reverb.dryGain.gain.value = 1 - effects.reverb.mix;
+
+            effects.reverb.wetGain = audioContext.createGain();
+            effects.reverb.wetGain.gain.value = effects.reverb.mix;
+
+            // Create Chorus nodes
+            effects.chorus.delayNode = audioContext.createDelay();
+            effects.chorus.delayNode.delayTime.value = 0.03;
+
+            effects.chorus.lfoNode = audioContext.createOscillator();
+            effects.chorus.lfoNode.type = 'sine';
+            effects.chorus.lfoNode.frequency.value = effects.chorus.rate;
+
+            const chorusLfoGain = audioContext.createGain();
+            chorusLfoGain.gain.value = effects.chorus.depth * 0.002;
+
+            effects.chorus.lfoNode.connect(chorusLfoGain);
+            chorusLfoGain.connect(effects.chorus.delayNode.delayTime);
+            effects.chorus.lfoNode.start();
+
+            effects.chorus.dryGain = audioContext.createGain();
+            effects.chorus.dryGain.gain.value = 1 - effects.chorus.mix;
+
+            effects.chorus.wetGain = audioContext.createGain();
+            effects.chorus.wetGain.gain.value = effects.chorus.mix;
+
+            // Connect effects chain
+            rebuildEffectsChain();
+        }
+
+        // Create distortion curve
+        function createDistortionCurve(amount) {
+            const samples = 44100;
+            const curve = new Float32Array(samples);
+            const deg = Math.PI / 180;
+            const k = amount * 10;
+
+            for (let i = 0; i < samples; i++) {
+                const x = (i * 2) / samples - 1;
+                curve[i] = ((3 + k) * x * 20 * deg) / (Math.PI + k * Math.abs(x));
+            }
+            return curve;
+        }
+
+        // Create reverb impulse response
+        function createReverbImpulse(decay) {
+            const sampleRate = audioContext.sampleRate;
+            const length = sampleRate * decay;
+            const impulse = audioContext.createBuffer(2, length, sampleRate);
+
+            for (let channel = 0; channel < 2; channel++) {
+                const channelData = impulse.getChannelData(channel);
+                for (let i = 0; i < length; i++) {
+                    channelData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+                }
+            }
+
+            effects.reverb.node.buffer = impulse;
+        }
+
+        // Rebuild effects chain based on enabled effects
+        function rebuildEffectsChain() {
+            if (!audioContext || !masterGain) return;
+
+            // Disconnect all channels from master
+            for (let channel in channels) {
+                if (channels[channel].panNode) {
+                    channels[channel].panNode.disconnect();
+                }
+            }
+
+            // Build effects chain
+            let currentNode = null;
+            let firstNode = null;
+
+            // EQ
+            if (effects.eq.enabled && effects.eq.bassNode) {
+                effects.eq.bassNode.connect(effects.eq.midNode);
+                effects.eq.midNode.connect(effects.eq.trebleNode);
+                if (!firstNode) firstNode = effects.eq.bassNode;
+                currentNode = effects.eq.trebleNode;
+            }
+
+            // Compressor
+            if (effects.compressor.enabled && effects.compressor.node) {
+                if (currentNode) {
+                    currentNode.connect(effects.compressor.node);
+                } else {
+                    firstNode = effects.compressor.node;
+                }
+                currentNode = effects.compressor.node;
+            }
+
+            // Filter
+            if (effects.filter.enabled && effects.filter.node) {
+                if (currentNode) {
+                    currentNode.connect(effects.filter.node);
+                } else {
+                    firstNode = effects.filter.node;
+                }
+                currentNode = effects.filter.node;
+            }
+
+            // Distortion
+            if (effects.distortion.enabled && effects.distortion.node) {
+                if (currentNode) {
+                    currentNode.connect(effects.distortion.node);
+                } else {
+                    firstNode = effects.distortion.node;
+                }
+                effects.distortion.node.connect(effects.distortion.toneNode);
+                currentNode = effects.distortion.toneNode;
+            }
+
+            // Connect to master (with delay/reverb/chorus as sends if enabled)
+            const outputNode = currentNode || firstNode;
+
+            if (outputNode) {
+                // Connect channels to first effect
+                for (let channel in channels) {
+                    if (channels[channel].panNode) {
+                        channels[channel].panNode.connect(firstNode);
+                    }
+                }
+
+                // Handle delay as send effect
+                if (effects.delay.enabled && effects.delay.node) {
+                    outputNode.connect(effects.delay.dryGain);
+                    outputNode.connect(effects.delay.node);
+                    effects.delay.node.connect(effects.delay.wetGain);
+                    effects.delay.dryGain.connect(masterGain);
+                    effects.delay.wetGain.connect(masterGain);
+                }
+                // Handle reverb as send effect
+                else if (effects.reverb.enabled && effects.reverb.node) {
+                    outputNode.connect(effects.reverb.dryGain);
+                    outputNode.connect(effects.reverb.node);
+                    effects.reverb.node.connect(effects.reverb.wetGain);
+                    effects.reverb.dryGain.connect(masterGain);
+                    effects.reverb.wetGain.connect(masterGain);
+                }
+                // Handle chorus as send effect
+                else if (effects.chorus.enabled && effects.chorus.delayNode) {
+                    outputNode.connect(effects.chorus.dryGain);
+                    outputNode.connect(effects.chorus.delayNode);
+                    effects.chorus.delayNode.connect(effects.chorus.wetGain);
+                    effects.chorus.dryGain.connect(masterGain);
+                    effects.chorus.wetGain.connect(masterGain);
+                }
+                else {
+                    outputNode.connect(masterGain);
+                }
+            } else {
+                // No effects enabled, connect directly to master
+                for (let channel in channels) {
+                    if (channels[channel].panNode) {
+                        channels[channel].panNode.connect(masterGain);
+                    }
+                }
+            }
+        }
+
+        // Toggle effect on/off
+        function toggleEffect(effectName) {
+            effects[effectName].enabled = !effects[effectName].enabled;
+            const toggle = document.getElementById(`${effectName}Toggle`);
+            toggle.classList.toggle('active');
+
+            if (audioContext) {
+                rebuildEffectsChain();
+            }
+        }
+
+        // Update effect parameter
+        function updateEffect(effectName, param, value) {
+            switch (effectName) {
+                case 'reverb':
+                    if (param === 'mix') {
+                        effects.reverb.mix = value / 100;
+                        document.getElementById('reverbMixValue').textContent = `${value}%`;
+                        if (effects.reverb.dryGain) {
+                            effects.reverb.dryGain.gain.value = 1 - effects.reverb.mix;
+                            effects.reverb.wetGain.gain.value = effects.reverb.mix;
+                        }
+                    } else if (param === 'decay') {
+                        effects.reverb.decay = value / 10;
+                        document.getElementById('reverbDecayValue').textContent = `${(value / 10).toFixed(1)}s`;
+                        if (audioContext && effects.reverb.node) {
+                            createReverbImpulse(effects.reverb.decay);
+                        }
+                    }
+                    break;
+
+                case 'delay':
+                    if (param === 'time') {
+                        effects.delay.time = value / 1000;
+                        document.getElementById('delayTimeValue').textContent = `${value}ms`;
+                        if (effects.delay.node) {
+                            effects.delay.node.delayTime.value = effects.delay.time;
+                        }
+                    } else if (param === 'feedback') {
+                        effects.delay.feedback = value / 100;
+                        document.getElementById('delayFeedbackValue').textContent = `${value}%`;
+                        if (effects.delay.feedbackNode) {
+                            effects.delay.feedbackNode.gain.value = effects.delay.feedback;
+                        }
+                    } else if (param === 'mix') {
+                        effects.delay.mix = value / 100;
+                        document.getElementById('delayMixValue').textContent = `${value}%`;
+                        if (effects.delay.dryGain) {
+                            effects.delay.dryGain.gain.value = 1 - effects.delay.mix;
+                            effects.delay.wetGain.gain.value = effects.delay.mix;
+                        }
+                    }
+                    break;
+
+                case 'eq':
+                    if (param === 'bass') {
+                        effects.eq.bass = parseInt(value);
+                        document.getElementById('eqBassValue').textContent = `${value} dB`;
+                        if (effects.eq.bassNode) {
+                            effects.eq.bassNode.gain.value = effects.eq.bass;
+                        }
+                    } else if (param === 'mid') {
+                        effects.eq.mid = parseInt(value);
+                        document.getElementById('eqMidValue').textContent = `${value} dB`;
+                        if (effects.eq.midNode) {
+                            effects.eq.midNode.gain.value = effects.eq.mid;
+                        }
+                    } else if (param === 'treble') {
+                        effects.eq.treble = parseInt(value);
+                        document.getElementById('eqTrebleValue').textContent = `${value} dB`;
+                        if (effects.eq.trebleNode) {
+                            effects.eq.trebleNode.gain.value = effects.eq.treble;
+                        }
+                    }
+                    updateEQVisualizer();
+                    break;
+
+                case 'compressor':
+                    if (param === 'threshold') {
+                        effects.compressor.threshold = parseInt(value);
+                        document.getElementById('compThresholdValue').textContent = `${value} dB`;
+                        if (effects.compressor.node) {
+                            effects.compressor.node.threshold.value = effects.compressor.threshold;
+                        }
+                    } else if (param === 'ratio') {
+                        effects.compressor.ratio = parseInt(value);
+                        document.getElementById('compRatioValue').textContent = `${value}:1`;
+                        if (effects.compressor.node) {
+                            effects.compressor.node.ratio.value = effects.compressor.ratio;
+                        }
+                    } else if (param === 'attack') {
+                        effects.compressor.attack = value / 1000;
+                        document.getElementById('compAttackValue').textContent = `${value}ms`;
+                        if (effects.compressor.node) {
+                            effects.compressor.node.attack.value = effects.compressor.attack;
+                        }
+                    } else if (param === 'release') {
+                        effects.compressor.release = value / 1000;
+                        document.getElementById('compReleaseValue').textContent = `${value}ms`;
+                        if (effects.compressor.node) {
+                            effects.compressor.node.release.value = effects.compressor.release;
+                        }
+                    }
+                    break;
+
+                case 'distortion':
+                    if (param === 'amount') {
+                        effects.distortion.amount = parseInt(value);
+                        document.getElementById('distAmountValue').textContent = `${value}%`;
+                        if (effects.distortion.node) {
+                            effects.distortion.node.curve = createDistortionCurve(effects.distortion.amount);
+                        }
+                    } else if (param === 'tone') {
+                        effects.distortion.tone = parseInt(value);
+                        document.getElementById('distToneValue').textContent = `${value}%`;
+                        if (effects.distortion.toneNode) {
+                            effects.distortion.toneNode.frequency.value = 2000 + (effects.distortion.tone / 100) * 18000;
+                        }
+                    }
+                    break;
+
+                case 'filter':
+                    if (param === 'frequency') {
+                        effects.filter.frequency = parseInt(value);
+                        document.getElementById('filterFreqValue').textContent = `${value} Hz`;
+                        if (effects.filter.node) {
+                            effects.filter.node.frequency.value = effects.filter.frequency;
+                        }
+                    } else if (param === 'q') {
+                        effects.filter.q = value / 10;
+                        document.getElementById('filterQValue').textContent = (value / 10).toFixed(1);
+                        if (effects.filter.node) {
+                            effects.filter.node.Q.value = effects.filter.q;
+                        }
+                    }
+                    break;
+
+                case 'pitch':
+                    if (param === 'semitones') {
+                        effects.pitch.semitones = parseInt(value);
+                        document.getElementById('pitchSemitonesValue').textContent = value;
+                    } else if (param === 'cents') {
+                        effects.pitch.cents = parseInt(value);
+                        document.getElementById('pitchCentsValue').textContent = value;
+                    }
+                    break;
+
+                case 'chorus':
+                    if (param === 'rate') {
+                        effects.chorus.rate = value / 10;
+                        document.getElementById('chorusRateValue').textContent = `${(value / 10).toFixed(1)} Hz`;
+                        if (effects.chorus.lfoNode) {
+                            effects.chorus.lfoNode.frequency.value = effects.chorus.rate;
+                        }
+                    } else if (param === 'depth') {
+                        effects.chorus.depth = value / 100;
+                        document.getElementById('chorusDepthValue').textContent = `${value}%`;
+                    } else if (param === 'mix') {
+                        effects.chorus.mix = value / 100;
+                        document.getElementById('chorusMixValue').textContent = `${value}%`;
+                        if (effects.chorus.dryGain) {
+                            effects.chorus.dryGain.gain.value = 1 - effects.chorus.mix;
+                            effects.chorus.wetGain.gain.value = effects.chorus.mix;
+                        }
+                    }
+                    break;
+            }
+        }
+
+        // Update EQ visualizer
+        function updateEQVisualizer() {
+            const bars = document.querySelectorAll('#eqVisualizer .eq-bar');
+            const values = [
+                50 + effects.eq.bass * 2,
+                55 + effects.eq.bass * 1.5 + effects.eq.mid * 0.5,
+                60 + effects.eq.mid * 2,
+                55 + effects.eq.mid * 0.5 + effects.eq.treble * 1.5,
+                50 + effects.eq.treble * 2
+            ];
+
+            bars.forEach((bar, i) => {
+                bar.style.height = `${Math.max(10, Math.min(100, values[i]))}%`;
+            });
+        }
+
+        // Toggle effects panel visibility
+        function toggleEffectsPanel() {
+            const btn = document.querySelector('.effects-collapse-btn');
+            const content = document.getElementById('effectsContent');
+            btn.classList.toggle('collapsed');
+            content.classList.toggle('collapsed');
+        }
+
+        // Set filter type
+        function setFilterType(type) {
+            effects.filter.type = type;
+            if (effects.filter.node) {
+                effects.filter.node.type = type;
+            }
+
+            // Update UI
+            document.querySelectorAll('.filter-type-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+        }
+
+        // Apply reverb preset
+        function applyReverbPreset(preset) {
+            const presets = {
+                room: { mix: 20, decay: 10 },
+                hall: { mix: 40, decay: 30 },
+                cathedral: { mix: 60, decay: 50 },
+                plate: { mix: 35, decay: 15 }
+            };
+
+            if (presets[preset]) {
+                document.getElementById('reverbMix').value = presets[preset].mix;
+                document.getElementById('reverbDecay').value = presets[preset].decay;
+                updateEffect('reverb', 'mix', presets[preset].mix);
+                updateEffect('reverb', 'decay', presets[preset].decay);
+            }
+        }
+
+        // Apply distortion preset
+        function applyDistortionPreset(preset) {
+            const presets = {
+                soft: { amount: 10, tone: 70 },
+                hard: { amount: 50, tone: 50 },
+                fuzz: { amount: 80, tone: 30 },
+                bitcrush: { amount: 100, tone: 40 }
+            };
+
+            if (presets[preset]) {
+                document.getElementById('distAmount').value = presets[preset].amount;
+                document.getElementById('distTone').value = presets[preset].tone;
+                updateEffect('distortion', 'amount', presets[preset].amount);
+                updateEffect('distortion', 'tone', presets[preset].tone);
+            }
+        }
+    </script>
+</body>
+</html>
