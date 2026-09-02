@@ -224,12 +224,22 @@ svg{display:block}
   background:#0a1735;border:1px solid var(--gold);font-size:10px;display:grid;place-items:center;color:var(--gold-l)}
 
 /* ---- hero / stats ---- */
-.hero-stage{position:relative;border-radius:10px;overflow:hidden;padding:12px;min-height:150px;
+.hero-stage{position:relative;border-radius:10px;overflow:hidden;padding:12px;min-height:198px;
   border:1px solid rgba(240,197,99,.3);background:#0a1a3c}
 .hero-stage .scene{position:absolute;inset:0}
 .hero-stage .scene::after{content:"";position:absolute;inset:0;
   background:linear-gradient(180deg,rgba(6,14,34,.2),rgba(6,14,34,.55) 55%,rgba(5,11,27,.9))}
-.hero-stage>.inner{position:relative;z-index:2}
+.hero-stage>.inner{position:relative;z-index:2;max-width:63%}
+.hero-stage .char{position:absolute;right:4px;bottom:-8px;height:206px;z-index:2;pointer-events:none;
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
+.char svg,.char img,.hchar svg,.hchar img{height:100%;width:auto;display:block}
+.hchar{position:absolute;left:7%;bottom:30%;height:38%;z-index:3;pointer-events:none;
+  filter:drop-shadow(0 12px 16px rgba(0,0,0,.55));transform-origin:60% 92%}
+.hchar>svg,.hchar>img{transform:scaleX(-1)}
+.hchar.strike{animation:strike .5s ease}
+.hchar.down{opacity:.35;filter:grayscale(1) drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+@keyframes strike{0%{transform:translateX(0) rotate(0)}30%{transform:translateX(22px) rotate(-7deg) scale(1.04)}
+  100%{transform:translateX(0) rotate(0)}}
 .lvbanner{position:relative;height:104px;margin:-10px -12px 9px;overflow:hidden;
   border-radius:8px 8px 0 0;border-bottom:1px solid rgba(240,197,99,.4)}
 .lvbanner .scene{position:absolute;inset:0}
@@ -440,6 +450,7 @@ svg{display:block}
       <div class="dais" id="b-dais"></div>
       <div class="party" id="b-party"></div>
       <div class="foes" id="b-foes"></div>
+      <div class="hchar" id="b-char"></div>
       <div class="slash" id="b-slash"></div>
     </div>
     <div class="blog" id="b-log"></div>
@@ -592,6 +603,70 @@ const SCENES={
    far:'#ab6558',top:'#6d5c3c',top2:'#473a26',rock:'#5c4741',rock2:'#3a2c29',
    tower:'#f2ddc3',roof:'#a87a5c',win:'#ffb45a',crys:'#ff9a6a',bird:'#33201d',
    fg:'#2a1526',fg2:'#120a12',fgTop:'#3a2418',stone:'#4a2f2c',stone2:'#63403a'}};
+
+/* ================= COUCHE ART =================
+   Pour brancher de vraies illustrations : renseignez une URL (https://…)
+   ou une data-URI ("data:image/png;base64,…") dans ART. Chaque emplacement
+   vide retombe sur le dessin vectoriel ci-dessous, donc le jeu tourne avec
+   zéro, une, ou toutes les images en place.
+     ART.hero      → personnage de face (fiche héros)
+     ART.heroBack  → personnage de dos  (arène de combat)
+     ART.foes.brute / .beast / .wraith / .drake / .colossus → ennemis
+     ART.scene.dawn / .crystal / .storm → arrière-plans de niveau           */
+const ART={hero:'',heroBack:'',foes:{},scene:{}};
+const img=(u,a)=>'<img src="'+u+'" alt="'+(a||'')+'">';
+const heroArt=m=>{const u=m==='back'?(ART.heroBack||ART.hero):ART.hero;return u?img(u,'Skyblade'):heroSVG()};
+const foeArt=(k,fb)=>ART.foes[k]?img(ART.foes[k]):ic(fb);
+
+const PAL={skin:'#e8c9a6',skin2:'#d3ad86',hair:'#6b4526',hair2:'#4d3019',steel:'#b6c2d6',steel2:'#7d8ba3',
+  gold:'#e0ae45',gold2:'#8a5f16',blue:'#1e3f8f',blue2:'#16305f',cape:'#22468f',cape2:'#182f63',
+  dark:'#141c2e',leather:'#6b4423',leather2:'#4a2e17',blade:'#9ee5ff',glow:'#4fb8ff'};
+function heroSVG(){
+  const P=PAL;
+  return '<svg viewBox="0 0 200 430" xmlns="http://www.w3.org/2000/svg">'+
+  '<path d="M64 92 Q28 196 22 328 L42 404 Q74 392 86 296 L86 110 Z" fill="'+P.cape2+'"/>'+
+  '<path d="M136 92 Q172 196 178 328 L158 404 Q126 392 114 296 L114 110 Z" fill="'+P.cape+'"/>'+
+  '<path d="M150 180 Q166 262 168 336" fill="none" stroke="'+P.gold+'" stroke-width="3" opacity=".75"/>'+
+  '<path d="M50 180 Q34 262 32 336" fill="none" stroke="'+P.gold+'" stroke-width="3" opacity=".75"/>'+
+  '<rect x="80" y="252" width="17" height="122" fill="#12161f"/><rect x="103" y="252" width="17" height="122" fill="#12161f"/>'+
+  '<path d="M78 292 L99 288 L101 330 L80 334 Z" fill="'+P.steel+'" stroke="'+P.gold+'" stroke-width="2"/>'+
+  '<path d="M101 288 L122 292 L120 334 L99 330 Z" fill="'+P.steel+'" stroke="'+P.gold+'" stroke-width="2"/>'+
+  '<path d="M74 366 L100 366 L104 404 L66 404 Q64 384 74 366 Z" fill="'+P.leather+'" stroke="'+P.gold2+'" stroke-width="2"/>'+
+  '<path d="M100 366 L126 366 Q136 384 134 404 L96 404 Z" fill="'+P.leather+'" stroke="'+P.gold2+'" stroke-width="2"/>'+
+  '<rect x="66" y="396" width="38" height="10" rx="3" fill="'+P.leather2+'"/><rect x="96" y="396" width="38" height="10" rx="3" fill="'+P.leather2+'"/>'+
+  '<path d="M68 196 L132 196 L142 262 L118 282 L100 258 L82 282 L58 262 Z" fill="'+P.blue+'"/>'+
+  '<path d="M68 196 L100 196 L100 258 L82 282 L58 262 Z" fill="'+P.blue2+'" opacity=".6"/>'+
+  '<path d="M62 236 L84 244 L78 268 M138 236 L116 244 L122 268" fill="none" stroke="'+P.gold+'" stroke-width="3"/>'+
+  '<rect x="64" y="182" width="72" height="17" rx="4" fill="'+P.leather+'" stroke="'+P.gold+'" stroke-width="2"/>'+
+  '<rect x="92" y="180" width="17" height="21" rx="3" fill="'+P.gold+'" stroke="'+P.gold2+'" stroke-width="1.4"/>'+
+  '<rect x="72" y="84" width="56" height="102" fill="'+P.dark+'"/>'+
+  '<path d="M74 92 L126 92 L130 184 L100 194 L70 184 Z" fill="'+P.blue+'"/>'+
+  '<path d="M70 94 L100 84 L130 94 L128 142 L100 156 L72 142 Z" fill="'+P.steel+'" stroke="'+P.gold+'" stroke-width="2.6"/>'+
+  '<path d="M100 84 L100 156" stroke="'+P.steel2+'" stroke-width="1.6"/>'+
+  '<path d="M100 104 L108 120 L100 136 L92 120 Z" fill="'+P.gold+'"/>'+
+  '<path d="M78 150 L100 160 L122 150 L124 178 L100 188 L76 178 Z" fill="'+P.steel2+'" stroke="'+P.gold+'" stroke-width="2"/>'+
+  '<path d="M42 96 Q50 70 78 80 L82 110 Q54 120 44 110 Z" fill="'+P.steel+'" stroke="'+P.gold+'" stroke-width="2.6"/>'+
+  '<path d="M158 96 Q150 70 122 80 L118 110 Q146 120 156 110 Z" fill="'+P.steel+'" stroke="'+P.gold+'" stroke-width="2.6"/>'+
+  '<circle cx="60" cy="92" r="5" fill="'+P.glow+'" stroke="'+P.gold+'" stroke-width="1.6"/>'+
+  '<circle cx="140" cy="92" r="5" fill="'+P.glow+'" stroke="'+P.gold+'" stroke-width="1.6"/>'+
+  '<rect x="46" y="108" width="21" height="58" rx="9" fill="'+P.dark+'"/><rect x="133" y="108" width="21" height="58" rx="9" fill="'+P.dark+'"/>'+
+  '<path d="M44 160 L68 160 L66 194 L46 194 Z" fill="'+P.leather+'" stroke="'+P.gold+'" stroke-width="2"/>'+
+  '<path d="M132 160 L156 160 L154 194 L134 194 Z" fill="'+P.leather+'" stroke="'+P.gold+'" stroke-width="2"/>'+
+  '<rect x="44" y="192" width="24" height="20" rx="6" fill="#2a2118"/><rect x="132" y="192" width="24" height="20" rx="6" fill="#2a2118"/>'+
+  '<path d="M40 212 L4 372 L22 378 L58 216 Z" fill="'+P.glow+'" opacity=".32"/>'+
+  '<path d="M42 214 L10 366 L20 370 L54 218 Z" fill="'+P.blade+'"/>'+
+  '<path d="M42 214 L10 366 L15 368 L48 216 Z" fill="#ffffff" opacity=".45"/>'+
+  '<path d="M30 200 L66 210 L62 224 L26 214 Z" fill="'+P.gold+'" stroke="'+P.gold2+'" stroke-width="1.6"/>'+
+  '<rect x="92" y="66" width="17" height="20" fill="'+P.skin2+'"/>'+
+  '<path d="M76 80 Q100 92 124 80 L128 100 Q100 108 72 100 Z" fill="'+P.cape+'"/>'+
+  '<ellipse cx="100" cy="48" rx="20" ry="23" fill="'+P.skin+'"/>'+
+  '<path d="M79 46 Q80 20 100 20 Q121 20 122 47 Q113 31 100 34 Q87 31 79 46 Z" fill="'+P.hair+'"/>'+
+  '<path d="M79 44 Q74 54 78 62 Q76 48 84 40 Z" fill="'+P.hair2+'"/>'+
+  '<path d="M121 44 Q126 54 122 62 Q124 48 116 40 Z" fill="'+P.hair2+'"/>'+
+  '<ellipse cx="92" cy="50" rx="2.6" ry="3.2" fill="#2b1d12"/><ellipse cx="108" cy="50" rx="2.6" ry="3.2" fill="#2b1d12"/>'+
+  '<path d="M96 60 Q100 63 104 60" fill="none" stroke="'+P.skin2+'" stroke-width="1.6"/>'+
+  '</svg>'}
+
 const THEME=['dawn','crystal','storm'];
 const curTheme=()=>THEME[clamp(Math.floor(S.cleared/4),0,2)];
 
@@ -706,8 +781,11 @@ function daisSVG(k){
   return o}
 
 let skyKey=null;
+function bgArt(k,seed,mode){return ART.scene[k]
+  ?'<img src="'+ART.scene[k]+'" alt="" style="width:100%;height:100%;object-fit:cover">'
+  :sceneSVG(k,seed,mode)}
 function setSky(k,seed){const key=k+':'+(seed||0);if(skyKey===key)return;skyKey=key;
-  const n=document.getElementById('sky');if(n)n.innerHTML=sceneSVG(k,seed||1)}
+  const n=document.getElementById('sky');if(n)n.innerHTML=bgArt(k,seed||1)}
 
 
 /* ================= ÉTAT ================= */
@@ -841,6 +919,7 @@ function renderHero(){
   const v=$('#v-hero');v.innerHTML='';const s=heroStats(),p=power(s);
   const stage=el('div','hero-stage');
   stage.innerHTML='<div class="scene">'+sceneSVG(curTheme(),4)+'</div>'+
+    '<div class="char">'+heroArt('front')+'</div>'+
     '<div class="inner"><div style="display:flex;gap:12px;align-items:center">'+
     '<div class="face" style="width:56px;height:56px">'+ic('i-hero')+'</div><div>'+
     '<div class="hero-name gold">Skyblade</div><div class="stars">★★★★★★</div>'+
@@ -1083,7 +1162,7 @@ function mkFoes(g){
     const m=MOB[key],b=boss?1:0;
     const hp=Math.round((90+lv*46)*(b?5.6:1)), atk=Math.round((14+lv*5.6)*(b?1.35:1)),
           df=Math.round((8+lv*3.3)*(b?1.2:1));
-    return{id:'e'+out.length,n:name||m.n,side:'e',boss:b,ic:m.ic,c:m.c,lv:lv,hp:hp,max:hp,atk:atk,def:df,
+    return{id:'e'+out.length,n:name||m.n,side:'e',boss:b,key:key,ic:m.ic,c:m.c,lv:lv,hp:hp,max:hp,atk:atk,def:df,
       spd:Math.round(84+(lv%9)*2+Math.random()*10),crit:6+b*6,critDmg:150,
       buffs:[],dots:[],cds:{},shield:0,stun:0,alive:1}};
   if(a.d.boss){out.push(mk(a.L.bk,a.L.bn,1));
@@ -1114,8 +1193,9 @@ function preBattle(g){
 function startBattle(g){
   B={g:g,units:mkAlly().concat(mkFoes(g)),queue:[],round:1,over:0,actor:null};
   const th=THEME[stageAt(g).lv];
-  $('#bsky').innerHTML=sceneSVG(th,2+stageAt(g).lv,'arena');
+  $('#bsky').innerHTML=bgArt(th,2+stageAt(g).lv,'arena');
   $('#b-dais').innerHTML=daisSVG(th);
+  $('#b-char').innerHTML=heroArt('back');
   $('#battle').classList.add('on');acting=false;
   autoBar();blog('<b>Le combat commence.</b> '+stageAt(g).d.n);
   renderBattle();setTimeout(step,600)}
@@ -1130,7 +1210,7 @@ function renderBattle(){
   for(const u of foes){
     const d=el('div','foe'+(u.alive?'':' dead')+(u.boss?' big':'')+(B.actor===u?' act':''));
     d.id='u-'+u.id;
-    d.innerHTML='<span class="lv">'+u.lv+'</span><div class="body" style="border-color:'+u.c+'">'+ic(u.ic)+'</div>'+
+    d.innerHTML='<span class="lv">'+u.lv+'</span><div class="body" style="border-color:'+u.c+'">'+foeArt(u.key,u.ic)+'</div>'+
       '<div class="mini"><i style="width:'+clamp(u.hp/u.max*100,0,100)+'%"></i></div>'+
       '<div class="fx">'+fxTags(u)+'</div>';
     fw.appendChild(d)}
@@ -1140,6 +1220,7 @@ function renderBattle(){
     d.innerHTML='<div class="face" style="border-color:'+u.c+'">'+ic(u.ic)+'</div>'+
       '<div class="mini"><i style="width:'+clamp(u.hp/u.max*100,0,100)+'%"></i></div>';
     pw.appendChild(d)}
+  const hc=$('#b-char');if(hc)hc.classList.toggle('down',!B.units[0].alive);
   renderActions()}
 function fxTags(u){let h='';
   if(u.stun>0)h+='<span class="tagfx" style="color:#f0c563">étourdi</span>';
@@ -1226,6 +1307,7 @@ function playerAct(kind,key){
     msg=useSkill(me,f.n,r);
     if(me.echo&&Math.random()*100<me.echo){msg+=' <i>Écho !</i>';useSkill(me,f.n,r)}
     const sl=$('#b-slash');sl.classList.remove('go');void sl.offsetWidth;sl.classList.add('go')}
+  const hc=$('#b-char');if(hc&&kind!=='pot'){hc.classList.remove('strike');void hc.offsetWidth;hc.classList.add('strike')}
   blog(msg);renderBattle();
   setTimeout(()=>{acting=false;endTurn()},520)}
 
