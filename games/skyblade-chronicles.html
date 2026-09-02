@@ -21,12 +21,12 @@ svg{display:block}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
 
 #app{width:100%;max-width:468px;height:100dvh;min-height:640px;display:flex;flex-direction:column;
-  position:relative;overflow:hidden;
-  background:
-    radial-gradient(85% 50% at 64% 10%, rgba(79,184,255,.22), transparent 62%),
-    linear-gradient(180deg,#123a76 0%,#0a1c40 40%,#060f26 100%);
+  position:relative;overflow:hidden;background:#060f26;
   box-shadow:0 0 0 1px rgba(240,197,99,.22), 0 0 90px rgba(0,0,0,.8)}
-#sky{position:absolute;inset:0;pointer-events:none;opacity:.85;background-image:radial-gradient(1.4px 1.4px at 12% 9%,rgba(255,255,255,.85),transparent),radial-gradient(1.2px 1.2px at 34% 5%,rgba(200,230,255,.7),transparent),radial-gradient(1.6px 1.6px at 58% 13%,rgba(255,255,255,.75),transparent),radial-gradient(1.1px 1.1px at 79% 7%,rgba(200,230,255,.65),transparent),radial-gradient(1.3px 1.3px at 91% 18%,rgba(255,255,255,.6),transparent),radial-gradient(1.2px 1.2px at 22% 22%,rgba(255,255,255,.5),transparent),radial-gradient(1.5px 1.5px at 68% 26%,rgba(200,230,255,.55),transparent),radial-gradient(140px 90px at 84% 16%,rgba(79,184,255,.18),transparent 70%),radial-gradient(180px 120px at 10% 30%,rgba(120,170,255,.10),transparent 70%)}
+#sky,#bsky{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#sky svg,#bsky svg,.scene svg{display:block;width:100%;height:100%}
+.scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,12,30,.04) 0%,rgba(5,12,30,.22) 24%,rgba(5,11,27,.58) 60%,rgba(4,9,24,.88) 100%)}
+.bscrim{position:absolute;inset:0;pointer-events:none;z-index:0;background:linear-gradient(180deg,rgba(5,12,30,.42) 0%,rgba(5,12,30,.16) 30%,rgba(5,11,27,.30) 66%,rgba(4,9,24,.86) 100%)}
 
 /* ---- ornate framing ---- */
 .panel{position:relative;border-radius:9px;padding:10px 12px;
@@ -98,8 +98,17 @@ svg{display:block}
 
 /* ---- loading ---- */
 #load{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:16px;padding:26px;
-  background:radial-gradient(80% 50% at 50% 22%,#1d4a8e,#0a1b3d 55%,#04091a 100%)}
+  justify-content:center;gap:16px;padding:26px;background:#08152f;overflow:hidden}
+#load>*{position:relative;z-index:2}
+#lsky{position:absolute;inset:0;z-index:0}
+#lsky::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(6,14,34,.10),rgba(6,14,34,.28) 46%,rgba(4,9,24,.82))}
+.titleplate{padding:12px 26px 14px;border-radius:10px;position:relative;
+  background:linear-gradient(170deg,rgba(14,28,58,.86),rgba(6,14,34,.9));
+  border:1px solid rgba(240,197,99,.55);box-shadow:0 8px 28px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+.titleplate::before,.titleplate::after{content:"";position:absolute;width:8px;height:8px;rotate:45deg;
+  background:linear-gradient(140deg,var(--gold-l),var(--gold-d))}
+.titleplate::before{top:-4.5px;left:-4.5px}.titleplate::after{top:-4.5px;right:-4.5px}
 #load.gone{opacity:0;pointer-events:none;transition:opacity .5s}
 .crest{width:64px;height:64px;filter:drop-shadow(0 0 14px rgba(79,184,255,.7))}
 .title-l{font-family:var(--f-disp);font-weight:900;font-size:40px;letter-spacing:.03em;line-height:.98;text-align:center}
@@ -144,24 +153,19 @@ svg{display:block}
 .stagerow .rp b{display:block;color:var(--flame);font-size:13px;font-variant-numeric:tabular-nums}
 
 /* ---- battle ---- */
-#battle{position:absolute;inset:0;z-index:15;display:none;flex-direction:column;
-  background:radial-gradient(75% 45% at 50% 8%,#2a5da8,#0c2148 55%,#050d20 100%)}
+#battle{position:absolute;inset:0;z-index:15;display:none;flex-direction:column;background:#060f26}
 #battle.on{display:flex}
-.bosshead{margin:9px 10px 0;flex:none}
+.bosshead{margin:9px 10px 0;flex:none;position:relative;z-index:3}
 .bosshead .nm{font-family:var(--f-disp);font-size:15px;text-align:center;color:#fff;text-shadow:0 2px 6px #000}
 .hpwrap{height:13px;border-radius:7px;background:#1a0a10;border:1px solid rgba(240,197,99,.5);
   overflow:hidden;position:relative;margin-top:4px;box-shadow:inset 0 2px 5px #000}
 .hpwrap i{display:block;height:100%;background:linear-gradient(180deg,#ff6f5f,#a51f18);transition:width .35s ease}
 .hpwrap span{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;font-weight:700;
   color:#fff;text-shadow:0 1px 2px #000;font-variant-numeric:tabular-nums}
-.arena{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;justify-content:center;
+.arena{flex:1;min-height:0;position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;
   align-items:center;gap:14px;padding:6px 10px}
-.ground{position:absolute;left:50%;top:50%;translate:-50% -14%;width:82%;aspect-ratio:2.5;border-radius:50%;
-  pointer-events:none;border:1px solid rgba(240,197,99,.22);
-  background:radial-gradient(ellipse at 50% 38%,rgba(110,175,255,.22),rgba(24,52,102,.1) 58%,transparent 74%);
-  box-shadow:inset 0 0 70px rgba(79,184,255,.2),0 -30px 70px -40px rgba(79,184,255,.5)}
-.ground::after{content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;width:62%;height:62%;
-  border-radius:50%;border:1px solid rgba(240,197,99,.16)}
+.dais{position:absolute;left:50%;top:50%;translate:-50% -10%;width:98%;pointer-events:none;
+  filter:drop-shadow(0 -6px 26px rgba(79,184,255,.28))}
 .foes{display:flex;justify-content:center;align-items:flex-end;gap:10px;flex-wrap:wrap;width:100%}
 .foe{width:96px;position:relative;text-align:center;transition:.2s}
 .foe.dead{opacity:.18;filter:grayscale(1) blur(1px);pointer-events:none}
@@ -201,10 +205,10 @@ svg{display:block}
 .slash.go{animation:slash .45s ease-out}
 @keyframes slash{0%{opacity:0;transform:scale(.6) rotate(-25deg)}35%{opacity:1}100%{opacity:0;transform:scale(1.35) rotate(12deg)}}
 
-.blog{flex:none;height:44px;margin:0 10px;padding:4px 8px;border-radius:6px;overflow:hidden;
+.blog{flex:none;height:44px;margin:0 10px;position:relative;z-index:3;padding:4px 8px;border-radius:6px;overflow:hidden;
   background:rgba(4,10,26,.7);border:1px solid rgba(240,197,99,.25);font-size:11.5px;line-height:1.35;color:var(--ink-dim)}
 .blog b{color:var(--gold-l)}.blog i{font-style:normal;color:var(--crystal-l)}
-.abar{flex:none;display:flex;align-items:center;gap:7px;padding:9px 10px 12px}
+.abar{flex:none;display:flex;align-items:center;gap:7px;padding:9px 10px 12px;position:relative;z-index:3}
 .ab{width:52px;height:52px;border-radius:50%;position:relative;display:grid;place-items:center;flex:none;
   background:radial-gradient(circle at 38% 26%,#2f66bd,#0b1b3e);border:2px solid rgba(240,197,99,.55);
   box-shadow:0 3px 12px rgba(0,0,0,.5);transition:.14s}
@@ -220,11 +224,30 @@ svg{display:block}
   background:#0a1735;border:1px solid var(--gold);font-size:10px;display:grid;place-items:center;color:var(--gold-l)}
 
 /* ---- hero / stats ---- */
-.hero-stage{position:relative;border-radius:10px;overflow:hidden;padding:12px;
-  background:linear-gradient(170deg,rgba(38,74,140,.5),rgba(7,16,38,.8));border:1px solid rgba(240,197,99,.3)}
+.hero-stage{position:relative;border-radius:10px;overflow:hidden;padding:12px;min-height:150px;
+  border:1px solid rgba(240,197,99,.3);background:#0a1a3c}
+.hero-stage .scene{position:absolute;inset:0}
+.hero-stage .scene::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(6,14,34,.2),rgba(6,14,34,.55) 55%,rgba(5,11,27,.9))}
+.hero-stage>.inner{position:relative;z-index:2}
+.lvbanner{position:relative;height:104px;margin:-10px -12px 9px;overflow:hidden;
+  border-radius:8px 8px 0 0;border-bottom:1px solid rgba(240,197,99,.4)}
+.lvbanner .scene{position:absolute;inset:0}
+.lvbanner::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(6,14,34,.12) 0%,rgba(6,14,34,.05) 42%,rgba(7,16,38,.88) 100%)}
+.lvbanner.locked{filter:grayscale(.72) brightness(.55)}
+.lvbanner .cap{position:absolute;left:12px;right:56px;bottom:7px;z-index:2}
+.lvbanner .cap h3{font-size:19px;line-height:1.05;text-shadow:0 2px 8px rgba(0,0,0,.75)}
+.lvbanner .cap .lab{color:#cfe0f6;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.lvbanner .no{position:absolute;right:10px;top:8px;z-index:2;font-family:var(--f-disp);font-size:30px;
+  font-weight:900;line-height:1;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.lvdesc{margin:0 0 7px;font-size:12.5px;color:var(--ink-dim);line-height:1.4}
 .hero-name{font-family:var(--f-disp);font-size:28px;font-weight:900;line-height:1}
 .stars{letter-spacing:1.5px;font-size:11px;color:var(--gold);margin-top:2px}
-.power{display:flex;align-items:center;gap:8px;margin-top:8px}
+.power{display:flex;align-items:center;gap:8px;margin-top:10px}
+.power>svg{width:24px;height:24px;flex:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
+.power .lab,.hero-stage .lab{text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.hero-name,.power b{text-shadow:0 2px 8px rgba(0,0,0,.7)}
 .power b{font-family:var(--f-disp);font-size:25px;line-height:1}
 .st{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:5px;font-size:13px}
 .st:nth-child(odd){background:rgba(255,255,255,.035)}
@@ -381,6 +404,7 @@ svg{display:block}
 
 <div id="app">
   <div id="sky"></div>
+  <div class="scrim"></div>
 
   <div class="topbar">
     <div class="chip">
@@ -410,8 +434,10 @@ svg{display:block}
 
   <div id="battle">
     <div class="bosshead panel" id="b-head"></div>
+    <div id="bsky"></div>
+    <div class="bscrim"></div>
     <div class="arena" id="arena">
-      <div class="ground"></div>
+      <div class="dais" id="b-dais"></div>
       <div class="party" id="b-party"></div>
       <div class="foes" id="b-foes"></div>
       <div class="slash" id="b-slash"></div>
@@ -424,8 +450,9 @@ svg{display:block}
   <div id="toast"></div>
 
   <div id="load">
+    <div id="lsky"></div>
     <svg class="crest" viewBox="0 0 24 24"><use href="#i-guild"/></svg>
-    <div>
+    <div class="titleplate">
       <div class="title-l gold">Skyblade</div>
       <div class="title-s">CHRONICLES</div>
     </div>
@@ -497,7 +524,7 @@ const COMPS=[
 function T(k,n,i,max,cd,fx,txt){return{k:k,n:n,ic:i,max:max,cd:cd,fx:fx,txt:txt}}
 const CLASSES=[
 {k:'war',n:'Guerrier',ic:'i-war',c:'#f0a83c',unlock:1,nodes:[
- T('ps','Frappe Puissante','i-sword',5,2,{t:'dmg',tgt:'one',m:1.9,per:.16},r=>'Inflige <b>'+Math.round((1.9+.16*r)*100)+'%</b> de l’ATK à une cible.'),
+ T('ps','Frappe Puissante','i-atk',5,2,{t:'dmg',tgt:'one',m:1.9,per:.16},r=>'Inflige <b>'+Math.round((1.9+.16*r)*100)+'%</b> de l’ATK à une cible.'),
  T('wh','Tourbillon','i-crit',5,3,{t:'dmg',tgt:'all',m:1.05,per:.13},r=>'Inflige <b>'+Math.round((1.05+.13*r)*100)+'%</b> de l’ATK à tous les ennemis.'),
  T('bc','Cri de Guerre','i-guild',5,4,{t:'buff',tgt:'party',s:'atk',a:.16,per:.05,turns:3},r=>'ATK de l’équipe <b>+'+Math.round((.16+.05*r)*100)+'%</b> pendant 3 tours.'),
  T('ds','Posture Défiante','i-def',5,4,{t:'buff',tgt:'self',s:'dr',a:.22,per:.05,turns:2},r=>'Réduit les dégâts subis de <b>'+Math.round((.22+.05*r)*100)+'%</b> pendant 2 tours.'),
@@ -548,6 +575,140 @@ const findNode=k=>{for(const c of CLASSES){const n=c.nodes.find(x=>x.k===k);if(n
 const GUILD={n:'Legends Reborn',motto:'Unis dans l’honneur, invincibles ensemble.',lvl:8,mem:28,cap:50,
  members:[{n:'Alyria',r:'Officier',p:78540},{n:'Drakenor',r:'Officier',p:64320},{n:'Lunoriel',r:'Membre',p:52110},
           {n:'Tharok',r:'Membre',p:48970},{n:'Ysolde',r:'Membre',p:41220}]};
+
+/* ================= DÉCORS (générés en SVG, aucun asset externe) ================= */
+function mul32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const SCENES={
+ dawn:{sky:['#1a5aa8','#5ea6e2','#a9d6f2'],hz:'#e2f2ff',sun:'#ffeec2',cloud:'#f0f9ff',
+   far:'#8dbfe4',top:'#57995f',top2:'#33683f',rock:'#5a6782',rock2:'#3a4460',
+   tower:'#d3dfef',roof:'#8fa6c8',win:'#ffd98a',crys:'#6fd0ff',bird:'#22406b',
+   fg:'#16294c',fg2:'#0b1730',fgTop:'#1d3f4a',stone:'#2b3f63',stone2:'#3a5480'},
+ crystal:{sky:['#241f6e','#5348ab','#9c8ade'],hz:'#e0d5ff',sun:'#cbb0ff',cloud:'#ece4ff',
+   far:'#8d7ec9',top:'#4a6088',top2:'#2f4066',rock:'#4a4370',rock2:'#2e2a4c',
+   tower:'#d8ccf5',roof:'#8f80c4',win:'#9ee5ff',crys:'#9ee5ff',bird:'#2a2154',
+   fg:'#1a1840',fg2:'#0a0920',fgTop:'#243a5c',stone:'#2f2a55',stone2:'#41396f'},
+ storm:{sky:['#4a1f3c','#9c4442','#e08a54'],hz:'#ffd6a3',sun:'#ffc070',cloud:'#f4cfa8',
+   far:'#ab6558',top:'#6d5c3c',top2:'#473a26',rock:'#5c4741',rock2:'#3a2c29',
+   tower:'#f2ddc3',roof:'#a87a5c',win:'#ffb45a',crys:'#ff9a6a',bird:'#33201d',
+   fg:'#2a1526',fg2:'#120a12',fgTop:'#3a2418',stone:'#4a2f2c',stone2:'#63403a'}};
+const THEME=['dawn','crystal','storm'];
+const curTheme=()=>THEME[clamp(Math.floor(S.cleared/4),0,2)];
+
+function scCloud(x,y,w,t,o){return '<g opacity="'+o.toFixed(2)+'" fill="'+t.cloud+'">'+
+  '<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="'+w.toFixed(1)+'" ry="'+(w*.34).toFixed(1)+'"/>'+
+  '<ellipse cx="'+(x-w*.52).toFixed(1)+'" cy="'+(y+w*.11).toFixed(1)+'" rx="'+(w*.6).toFixed(1)+'" ry="'+(w*.26).toFixed(1)+'"/>'+
+  '<ellipse cx="'+(x+w*.56).toFixed(1)+'" cy="'+(y+w*.09).toFixed(1)+'" rx="'+(w*.5).toFixed(1)+'" ry="'+(w*.22).toFixed(1)+'"/>'+
+  '<ellipse cx="'+(x+w*.1).toFixed(1)+'" cy="'+(y-w*.22).toFixed(1)+'" rx="'+(w*.44).toFixed(1)+'" ry="'+(w*.28).toFixed(1)+'"/></g>'}
+function scIsle(x,y,w,h,t,o){const d=w/2;return '<g opacity="'+o+'">'+
+  '<path d="M'+(x-d)+' '+y+' Q'+(x-w*.18)+' '+(y+h*1.4)+' '+x+' '+(y+h*1.85)+
+    ' Q'+(x+w*.2)+' '+(y+h*1.25)+' '+(x+d)+' '+y+' Z" fill="'+t.rock+'"/>'+
+  '<path d="M'+(x-w*.16)+' '+(y+h*.18)+' Q'+(x-w*.02)+' '+(y+h*1.2)+' '+x+' '+(y+h*1.8)+
+    ' Q'+(x+w*.1)+' '+(y+h*1.0)+' '+(x+w*.22)+' '+(y+h*.14)+' Z" fill="'+t.rock2+'" opacity=".6"/>'+
+  '<ellipse cx="'+x+'" cy="'+y+'" rx="'+d+'" ry="'+(h*.3).toFixed(1)+'" fill="'+t.top+'"/>'+
+  '<ellipse cx="'+(x-w*.15).toFixed(1)+'" cy="'+(y-h*.06).toFixed(1)+'" rx="'+(d*.58).toFixed(1)+'" ry="'+(h*.16).toFixed(1)+'" fill="'+t.top2+'" opacity=".75"/></g>'}
+function scFall(x,y,w,len,t,id){return '<path d="M'+(x-w/2)+' '+y+' L'+(x-w*.2)+' '+(y+len)+' L'+(x+w*.2)+' '+(y+len)+' L'+(x+w/2)+' '+y+' Z" fill="url(#wf'+id+')"/>'+
+  '<ellipse cx="'+x+'" cy="'+(y+len)+'" rx="'+(w*.9)+'" ry="'+(w*.34)+'" fill="'+t.cloud+'" opacity=".45"/>'}
+function scCastle(x,y,u,t){let o='';
+  const T=[[-1.35,.52,.30],[-.5,.95,.36],[.44,1.32,.44],[1.32,.72,.32]];
+  o+='<rect x="'+(x-u*1.7)+'" y="'+(y-u*.5)+'" width="'+(u*3.4)+'" height="'+(u*.5)+'" fill="'+t.tower+'" opacity=".92"/>';
+  for(const q of T){const tx=x+q[0]*u,tw=q[2]*u,th=q[1]*u*1.6;
+    o+='<rect x="'+(tx-tw/2).toFixed(1)+'" y="'+(y-th).toFixed(1)+'" width="'+tw.toFixed(1)+'" height="'+th.toFixed(1)+'" fill="'+t.tower+'"/>'+
+      '<path d="M'+(tx-tw*.82).toFixed(1)+' '+(y-th).toFixed(1)+' L'+tx.toFixed(1)+' '+(y-th-tw*1.3).toFixed(1)+' L'+(tx+tw*.82).toFixed(1)+' '+(y-th).toFixed(1)+' Z" fill="'+t.roof+'"/>'+
+      '<rect x="'+(tx-tw*.14).toFixed(1)+'" y="'+(y-th*.68).toFixed(1)+'" width="'+(tw*.28).toFixed(1)+'" height="'+(th*.2).toFixed(1)+'" rx="'+(tw*.14).toFixed(1)+'" fill="'+t.win+'"/>'}
+  return o}
+function scSpire(x,y,h,w,t){return '<ellipse cx="'+x+'" cy="'+(y-h*.5)+'" rx="'+(w*2.6)+'" ry="'+(h*.42)+'" fill="'+t.crys+'" opacity=".14"/>'+
+  '<path d="M'+x+' '+(y-h)+' L'+(x+w)+' '+(y-h*.58)+' L'+(x+w*.5)+' '+y+' L'+(x-w*.5)+' '+y+' L'+(x-w)+' '+(y-h*.58)+' Z" fill="'+t.crys+'" opacity=".9"/>'+
+  '<path d="M'+x+' '+(y-h)+' L'+(x+w*.5)+' '+y+' L'+(x-w*.5)+' '+y+' Z" fill="#fff" opacity=".3"/>'}
+
+function sceneSVG(k,seed,mode){
+  const t=SCENES[k]||SCENES.dawn,R=mul32(seed*977+13),W=400,H=700,g=k+seed+(mode||'');
+  let o='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'+
+   '<defs><linearGradient id="sg'+g+'" x1="0" y1="0" x2="0" y2="1">'+
+   '<stop offset="0" stop-color="'+t.sky[0]+'"/><stop offset=".42" stop-color="'+t.sky[1]+'"/>'+
+   '<stop offset=".74" stop-color="'+t.sky[2]+'"/><stop offset="1" stop-color="'+t.hz+'"/></linearGradient>'+
+   '<radialGradient id="su'+g+'"><stop offset="0" stop-color="'+t.sun+'" stop-opacity=".9"/>'+
+   '<stop offset="1" stop-color="'+t.sun+'" stop-opacity="0"/></radialGradient>'+
+   '<linearGradient id="wf'+g+'" x1="0" y1="0" x2="0" y2="1">'+
+   '<stop offset="0" stop-color="'+t.cloud+'" stop-opacity=".9"/>'+
+   '<stop offset="1" stop-color="'+t.cloud+'" stop-opacity="0"/></linearGradient></defs>'+
+   '<rect width="'+W+'" height="'+H+'" fill="url(#sg'+g+')"/>'+
+   '<circle cx="296" cy="118" r="155" fill="url(#su'+g+')"/>';
+  for(let i=0;i<8;i++)o+=scCloud(R()*W,50+R()*290,26+R()*52,t,.28+R()*.34);
+  for(let i=0;i<4;i++){const w=38+R()*44;o+=scIsle(24+R()*352,175+R()*150,w,w*.44,t,(.5+R()*.24).toFixed(2))}
+  for(let i=0;i<5;i++){const x=36+R()*320,y=86+R()*150,r=3+R()*3;
+    o+='<path d="M'+x.toFixed(1)+' '+y.toFixed(1)+' q'+r.toFixed(1)+' '+(-r).toFixed(1)+' '+(r*2).toFixed(1)+' 0 q'+r.toFixed(1)+' '+(-r).toFixed(1)+' '+(r*2).toFixed(1)+' 0" fill="none" stroke="'+t.bird+'" stroke-width="1.3" opacity=".5"/>'}
+  if(mode==='arena'){
+    o+=scIsle(62,300,120,34,t,'.72')+scIsle(340,268,104,30,t,'.68');
+    o+=scSpire(348,282,190,24,t)+scSpire(46,238,120,15,t);
+  }else{
+    o+=scFall(150,352,26,215,t,g)+scFall(252,356,17,180,t,g);
+    o+=scIsle(190,332,252,70,t,1)+scCastle(196,326,30,t);
+    o+=scSpire(336,300,205,27,t);
+  }
+  const fgT={rock:t.fg,rock2:t.fg2,top:t.fgTop,top2:t.fg2,cloud:t.cloud};
+  o+=scIsle(30,478,210,64,fgT,'.96')+scIsle(378,536,225,66,fgT,'.96');
+  return o+'</svg>'}
+
+function bannerSVG(k,seed){
+  const t=SCENES[k]||SCENES.dawn,R=mul32(seed*613+7),g='b'+k+seed;
+  let o='<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'+
+   '<defs><linearGradient id="bg'+g+'" x1="0" y1="0" x2="0" y2="1">'+
+   '<stop offset="0" stop-color="'+t.sky[0]+'"/><stop offset=".55" stop-color="'+t.sky[1]+'"/>'+
+   '<stop offset="1" stop-color="'+t.sky[2]+'"/></linearGradient>'+
+   '<radialGradient id="bs'+g+'"><stop offset="0" stop-color="'+t.sun+'" stop-opacity=".9"/>'+
+   '<stop offset="1" stop-color="'+t.sun+'" stop-opacity="0"/></radialGradient>'+
+   '<linearGradient id="bw'+g+'" x1="0" y1="0" x2="0" y2="1">'+
+   '<stop offset="0" stop-color="'+t.cloud+'" stop-opacity=".85"/>'+
+   '<stop offset="1" stop-color="'+t.cloud+'" stop-opacity="0"/></linearGradient></defs>'+
+   '<rect width="400" height="150" fill="url(#bg'+g+')"/>'+
+   '<circle cx="308" cy="26" r="74" fill="url(#bs'+g+')"/>';
+  for(let i=0;i<4;i++)o+=scCloud(R()*400,14+R()*66,16+R()*22,t,.32+R()*.3);
+  for(let i=0;i<3;i++){const w=26+R()*22;o+=scIsle(30+R()*340,44+R()*36,w,w*.42,t,(.55+R()*.2).toFixed(2))}
+  for(let i=0;i<3;i++){const x=30+R()*300,y=20+R()*40,r=2.4+R()*2;
+    o+='<path d="M'+x.toFixed(1)+' '+y.toFixed(1)+' q'+r.toFixed(1)+' '+(-r).toFixed(1)+' '+(r*2).toFixed(1)+' 0 q'+r.toFixed(1)+' '+(-r).toFixed(1)+' '+(r*2).toFixed(1)+' 0" fill="none" stroke="'+t.bird+'" stroke-width="1" opacity=".5"/>'}
+  o+='<path d="M140 116 L146 150 L166 150 L172 116 Z" fill="url(#bw'+g+')"/>';
+  o+=scIsle(156,112,196,40,t,1)+scCastle(160,108,17,t);
+  o+=scSpire(338,124,88,12,t);
+  const fgT={rock:t.fg,rock2:t.fg2,top:t.fgTop,top2:t.fg2,cloud:t.cloud};
+  o+=scIsle(6,138,96,26,fgT,'.95')+scIsle(392,146,104,26,fgT,'.95');
+  return o+'</svg>'}
+
+function thumbSVG(k,seed){
+  const t=SCENES[k]||SCENES.dawn,g='t'+k+seed;
+  return '<svg viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'+
+   '<defs><linearGradient id="'+g+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+t.sky[0]+
+   '"/><stop offset=".7" stop-color="'+t.sky[2]+'"/><stop offset="1" stop-color="'+t.hz+'"/></linearGradient></defs>'+
+   '<rect width="120" height="120" fill="url(#'+g+')"/>'+
+   scCloud(26,26,16,t,.55)+scCloud(96,52,13,t,.4)+
+   scIsle(58,78,80,22,t,1)+scCastle(58,76,11,t)+
+   '<path d="M104 40 L110 52 L104 96 L98 52 Z" fill="'+t.crys+'" opacity=".9"/></svg>'}
+
+function daisSVG(k){
+  const t=SCENES[k]||SCENES.dawn;
+  let o='<svg viewBox="0 0 400 320" xmlns="http://www.w3.org/2000/svg">'+
+   '<defs><linearGradient id="dw'+k+'" x1="0" y1="0" x2="0" y2="1">'+
+   '<stop offset="0" stop-color="'+t.cloud+'" stop-opacity=".55"/>'+
+   '<stop offset="1" stop-color="'+t.cloud+'" stop-opacity="0"/></linearGradient></defs>'+
+   '<path d="M8 92 Q120 300 200 316 Q286 296 392 92 Z" fill="'+t.rock+'"/>'+
+   '<path d="M126 118 Q168 268 200 314 Q228 258 258 118 Z" fill="'+t.rock2+'" opacity=".55"/>'+
+   '<path d="M170 104 L182 250 L214 250 L226 104 Z" fill="url(#dw'+k+')"/>'+
+   '<ellipse cx="200" cy="86" rx="196" ry="68" fill="'+t.stone+'"/>'+
+   '<ellipse cx="200" cy="78" rx="187" ry="61" fill="'+t.stone2+'"/>';
+  for(let i=1;i<=3;i++)o+='<ellipse cx="200" cy="78" rx="'+(187-i*44)+'" ry="'+(61-i*14)+'" fill="none" stroke="rgba(240,197,99,.32)" stroke-width="1.2"/>';
+  for(let i=0;i<14;i++){const a=i/14*Math.PI*2;
+    o+='<line x1="'+(200+Math.cos(a)*55).toFixed(1)+'" y1="'+(78+Math.sin(a)*18).toFixed(1)+
+      '" x2="'+(200+Math.cos(a)*185).toFixed(1)+'" y2="'+(78+Math.sin(a)*60).toFixed(1)+
+      '" stroke="rgba(240,197,99,.2)" stroke-width="1"/>'}
+  o+='<ellipse cx="200" cy="78" rx="55" ry="18" fill="'+t.crys+'" opacity=".26"/>'+
+   '<ellipse cx="200" cy="78" rx="55" ry="18" fill="none" stroke="rgba(240,197,99,.6)" stroke-width="1.4"/>'+
+   '<ellipse cx="200" cy="78" rx="22" ry="7" fill="'+t.crys+'" opacity=".5"/></svg>';
+  return o}
+
+let skyKey=null;
+function setSky(k,seed){const key=k+':'+(seed||0);if(skyKey===key)return;skyKey=key;
+  const n=document.getElementById('sky');if(n)n.innerHTML=sceneSVG(k,seed||1)}
+
 
 /* ================= ÉTAT ================= */
 const KEY='skyblade.mvp.v1';
@@ -635,7 +796,7 @@ function renderNav(){
     b.onclick=()=>go(k);n.appendChild(b)}}
 function go(k){view=k;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+k));
   $('.screen').scrollTop=0;renderNav();render()}
-function render(){renderTop();renderNav();
+function render(){renderTop();renderNav();setSky(curTheme(),1);
   ({map:renderMap,hero:renderHero,bag:renderBag,skill:renderSkills,guild:renderGuild,shop:renderShop})[view]();save()}
 
 function renderMap(){
@@ -650,11 +811,12 @@ function renderMap(){
   LEVELS.forEach((L,li)=>{
     const open=S.cleared>=li*4, box=el('div','panel');
     const cleared=clamp(S.cleared-li*4,0,4);
-    box.innerHTML='<div class="lvcard'+(open?'':' locked')+(cleared===4?' done':'')+'" style="border:0;background:none;padding:0">'+
-      '<div class="lvnum">'+(li+1)+'</div><div style="flex:1;min-width:0">'+
-      '<div class="lab">'+L.sub+(cleared===4?' · terminé':'')+'</div><h3>'+L.n+'</h3>'+
-      '<p>'+L.desc+'</p><div class="steps">'+L.stages.map((s,i)=>'<span class="step'+(s.boss?' boss':'')+(i<cleared?' ok':'')+'"></span>').join('')+'</div>'+
-      '</div></div>';
+    box.innerHTML='<div class="lvbanner'+(open?'':' locked')+'">'+
+      '<div class="scene">'+bannerSVG(THEME[li],li+2)+'</div><span class="no gold">'+(li+1)+'</span>'+
+      '<div class="cap"><div class="lab">'+L.sub+(cleared===4?' · terminé':'')+'</div>'+
+      '<h3 class="gold">'+L.n+'</h3></div></div>'+
+      '<p class="lvdesc">'+L.desc+'</p>'+
+      '<div class="steps">'+L.stages.map((s,i)=>'<span class="step'+(s.boss?' boss':'')+(i<cleared?' ok':'')+'"></span>').join('')+'</div>';
     if(open){
       const list=el('div');list.style.cssText='display:flex;flex-direction:column;gap:5px;margin-top:9px';
       L.stages.forEach((st,si)=>{
@@ -678,13 +840,14 @@ function recPow(g){const l=stageLvl(g),bo=stageAt(g).d.boss?1.25:1;
 function renderHero(){
   const v=$('#v-hero');v.innerHTML='';const s=heroStats(),p=power(s);
   const stage=el('div','hero-stage');
-  stage.innerHTML='<div style="display:flex;gap:12px;align-items:center">'+
+  stage.innerHTML='<div class="scene">'+sceneSVG(curTheme(),4)+'</div>'+
+    '<div class="inner"><div style="display:flex;gap:12px;align-items:center">'+
     '<div class="face" style="width:56px;height:56px">'+ic('i-hero')+'</div><div>'+
     '<div class="hero-name gold">Skyblade</div><div class="stars">★★★★★★</div>'+
     '<div class="lab" style="margin-top:3px;color:var(--gold)">Légendaire · Niv. '+S.lvl+'</div></div></div>'+
     '<div class="power">'+ic('i-atk')+'<div><div class="lab">Puissance</div><b class="gold num">'+fmt(p)+'</b></div>'+
     '<div style="margin-left:auto;text-align:right"><div class="lab">Expérience</div>'+
-    '<b class="num" style="font-family:var(--f-ui);font-size:14px">'+fmt(S.xp)+' / '+fmt(xpNeed(S.lvl))+'</b></div></div>';
+    '<b class="num" style="font-family:var(--f-ui);font-size:14px">'+fmt(S.xp)+' / '+fmt(xpNeed(S.lvl))+'</b></div></div></div>';
   v.appendChild(stage);
   const st=el('div','panel');
   const rows=[['i-atk','Attaque',fmt(s.atk)],['i-def','Défense',fmt(s.def)],['i-heart','Points de vie',fmt(s.hp)],
@@ -950,6 +1113,9 @@ function preBattle(g){
 
 function startBattle(g){
   B={g:g,units:mkAlly().concat(mkFoes(g)),queue:[],round:1,over:0,actor:null};
+  const th=THEME[stageAt(g).lv];
+  $('#bsky').innerHTML=sceneSVG(th,2+stageAt(g).lv,'arena');
+  $('#b-dais').innerHTML=daisSVG(th);
   $('#battle').classList.add('on');acting=false;
   autoBar();blog('<b>Le combat commence.</b> '+stageAt(g).d.n);
   renderBattle();setTimeout(step,600)}
@@ -1149,6 +1315,7 @@ function closeModal(){$('#modal').classList.remove('on')}
 /* ---- démarrage ---- */
 function boot(){
   S=load()||fresh();
+  $('#lsky').innerHTML=sceneSVG('dawn',1);
   for(const k in fresh())if(S[k]===undefined)S[k]=fresh()[k];
   autoBar();render();
   setInterval(()=>{const b=S.en;regen();if(S.en!==b)renderTop()},5000)}
