@@ -60,7 +60,18 @@ function App() {
   }, [])
 
   const goToStep = (step) => {
-    if (step <= currentStep || (step === currentStep + 1 && canProceed())) {
+    // Permet de naviguer vers n'importe quelle étape accessible
+    if (step === 1) {
+      // Toujours accessible
+      setCurrentStep(step)
+    } else if (step === 2 && fileData) {
+      // Accessible si un fichier est uploadé
+      setCurrentStep(step)
+    } else if (step === 3 && fileData && analysisResult) {
+      // Accessible si fichier uploadé et analysé
+      setCurrentStep(step)
+    } else if (step === 4 && fileData && analysisResult && conversionResult) {
+      // Accessible si tout est complété
       setCurrentStep(step)
     }
   }
@@ -127,22 +138,34 @@ function App() {
     }
   }
 
+  const isStepAccessible = (step) => {
+    if (step === 1) return true
+    if (step === 2) return fileData !== null
+    if (step === 3) return fileData !== null && analysisResult !== null
+    if (step === 4) return fileData !== null && analysisResult !== null && conversionResult !== null
+    return false
+  }
+
   return (
     <div className="app">
       {/* Stepper */}
       <div className="stepper">
-        {STEPS.map((step) => (
-          <div
-            key={step.id}
-            className={`step ${currentStep === step.id ? 'active' : ''} ${currentStep > step.id ? 'completed' : ''}`}
-            onClick={() => goToStep(step.id)}
-          >
-            <div className="step-number">
-              {currentStep > step.id ? '✓' : step.id}
+        {STEPS.map((step) => {
+          const accessible = isStepAccessible(step.id)
+          return (
+            <div
+              key={step.id}
+              className={`step ${currentStep === step.id ? 'active' : ''} ${currentStep > step.id ? 'completed' : ''} ${!accessible ? 'disabled' : ''}`}
+              onClick={() => goToStep(step.id)}
+              style={{ cursor: accessible ? 'pointer' : 'not-allowed', opacity: accessible ? 1 : 0.5 }}
+            >
+              <div className="step-number">
+                {currentStep > step.id ? '✓' : step.id}
+              </div>
+              <span className="step-label">{step.label}</span>
             </div>
-            <span className="step-label">{step.label}</span>
-          </div>
-        ))}
+          )
+        })}
       </div>
 
       {/* Main Content */}
